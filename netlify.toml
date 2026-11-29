@@ -1,13 +1,12 @@
-cat > netlify.toml << 'EOF'
 [build]
   command = "npm run build"
-  publish = "dist"
+  publish = "apps/web/dist"
   functions = "netlify/functions"
 
 [dev]
   command = "npm run dev"
   port = 3000
-  publish = "dist"
+  publish = "apps/web/dist"
   functions = "netlify/functions"
 
 [[headers]]
@@ -17,6 +16,7 @@ cat > netlify.toml << 'EOF'
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 
 [[headers]]
   for = "/assets/*"
@@ -33,4 +33,3 @@ cat > netlify.toml << 'EOF'
   from = "/*"
   to = "/index.html"
   status = 200
-EOF

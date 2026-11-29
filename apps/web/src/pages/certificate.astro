@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Shajra Certificate — Sadat Lineage">
+  <div class="max-w-4xl mx-auto px-4 py-12">
+    <header class="text-center mb-12">
+      <h1 class="font-serif text-4xl md:text-5xl font-bold text-olive-dark mb-4">Shajra Certificate</h1>
+      <p class="font-arabic text-2xl text-gold mb-4">شجرة نسب معتمدة</p>
+      <p class="text-olive-mid max-w-2xl mx-auto">Generate verified lineage certificates with QR code verification.</p>
+    </header>
+    <div id="certificate-app" class="card p-6 min-h-[500px]">
+      <p class="text-center text-olive-mid">Certificate Generator loads here...</p>
+    </div>
+  </div>
+  <script>
+    import('/src/components/CertificateVerify.tsx').then(m => m.default()).catch(console.error);
+  </script>
+</Layout>

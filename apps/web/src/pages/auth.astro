@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Sign In — Sadat Lineage">
+  <div class="max-w-md mx-auto px-4 py-16">
+    <header class="text-center mb-10">
+      <div class="w-20 h-20 mx-auto mb-4 bg-olive-primary rounded-full flex items-center justify-center text-white font-arabic font-bold text-3xl">سل</div>
+      <h1 class="font-serif text-3xl font-bold text-olive-dark mb-2">Welcome Back</h1>
+      <p class="text-olive-mid">Sign in to access your lineage, certificates & toolkit</p>
+    </header>
+    <div id="auth-form" class="card p-8">
+      <p class="text-center text-olive-mid">Auth form loads here...</p>
+    </div>
+  </div>
+  <script>
+    import('/src/components/AuthForm.tsx').then(m => m.default()).catch(console.error);
+  </script>
+</Layout>

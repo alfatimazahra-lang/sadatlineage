@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Shia Toolkit — Sadat Lineage">
+  <div class="max-w-7xl mx-auto px-4 py-12">
+    <header class="text-center mb-12">
+      <h1 class="font-serif text-4xl md:text-5xl font-bold text-olive-dark mb-4">Shia Toolkit</h1>
+      <p class="text-olive-mid max-w-2xl mx-auto">Prayer times, Qibla direction, Islamic calendar, and daily duas.</p>
+    </header>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <a href="/toolkit/prayer-times" class="card p-6 hover:border-gold-300 transition-colors text-center">
+        <div class="text-4xl mb-3">🕐</div>
+        <h3 class="font-serif text-xl font-semibold text-olive-dark">Prayer Times</h3>
+        <p class="text-sm text-olive-mid mt-2">Accurate salah timings</p>
+      </a>
+      <a href="/toolkit/qibla" class="card p-6 hover:border-gold-300 transition-colors text-center">
+        <div class="text-4xl mb-3">🧭</div>
+        <h3 class="font-serif text-xl font-semibold text-olive-dark">Qibla Finder</h3>
+        <p class="text-sm text-olive-mid mt-2">Direction to Kaaba</p>
+      </a>
+      <a href="/toolkit/calendar" class="card p-6 hover:border-gold-300 transition-colors text-center">
+        <div class="text-4xl mb-3">📅</div>
+        <h3 class="font-serif text-xl font-semibold text-olive-dark">Islamic Calendar</h3>
+        <p class="text-sm text-olive-mid mt-2">Hijri dates & events</p>
+      </a>
+      <a href="/toolkit/tasbeeh" class="card p-6 hover:border-gold-300 transition-colors text-center">
+        <div class="text-4xl mb-3">📿</div>
+        <h3 class="font-serif text-xl font-semibold text-olive-dark">Tasbeeh Counter</h3>
+        <p class="text-sm text-olive-mid mt-2">Digital dhikr counter</p>
+      </a>
+    </div>
+  </div>
+</Layout>

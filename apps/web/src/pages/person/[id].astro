@@ -1,0 +1,59 @@
+---
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import { getPerson } from '@lib/supabase';
+export async function getStaticPaths() {
+  return [{ params: { id: '1' } }];
+}
+const { id } = Astro.params;
+const person = await getPerson(Number(id));
+---
+
+<Layout title={person ? person.full_name + ' — Sadat Lineage' : 'Person Not Found'} description={person?.lineage_en}>
+  <div class="max-w-4xl mx-auto px-4 py-12">
+    {person ? (
+      <article class="card p-8">
+        <header class="mb-8">
+          <h1 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-2">{person.full_name}</h1>
+          {person.full_name_ur && <p class="font-urdu text-2xl text-gold mb-2">{person.full_name_ur}</p>}
+          {person.full_name_ar && <p class="font-arabic text-2xl text-gold mb-4">{person.full_name_ar}</p>}
+          <div class="flex flex-wrap gap-4 text-sm text-olive-mid">
+            <span>Code: <span class="font-mono text-olive-dark">{person.person_code}</span></span>
+            <span>Generation: <span class="font-mono text-olive-dark">{person.sadat_generation}</span></span>
+            <span>Status: <span class="px-2 py-1 bg-gold-50 text-gold rounded-full text-xs">{person.verification_status}</span></span>
+          </div>
+        </header>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <dl class="space-y-4">
+            <dt class="text-olive-mid">Father</dt>
+            <dd class="font-medium text-olive-dark">{person.father_id ? 'ID: ' + person.father_id : 'Not recorded'}</dd>
+            <dt class="text-olive-mid">Mother</dt>
+            <dd class="font-medium text-olive-dark">{person.mother_id ? 'ID: ' + person.mother_id : 'Not recorded'}</dd>
+            <dt class="text-olive-mid">Gender</dt>
+            <dd class="font-medium text-olive-dark">{person.gender}</dd>
+            <dt class="text-olive-mid">Life Status</dt>
+            <dd class="font-medium text-olive-dark">{person.life_status}</dd>
+            <dt class="text-olive-mid">Birth Year</dt>
+            <dd class="font-medium text-olive-dark">{person.birth_year ?? 'Not recorded'}</dd>
+            <dt class="text-olive-mid">Birth Place</dt>
+            <dd class="font-medium text-olive-dark">{person.birth_place ?? 'Not recorded'}</dd>
+          </dl>
+          <dl class="space-y-4">
+            <dt class="text-olive-mid">Lineage (EN)</dt>
+            <dd class="text-olive-mid">{person.lineage_en ?? 'Not recorded'}</dd>
+            <dt class="text-olive-mid">Lineage (UR)</dt>
+            <dd class="font-urdu text-olive-mid">{person.lineage_ur ?? 'غیر معین'}</dd>
+            <dt class="text-olive-mid">Lineage (AR)</dt>
+            <dd class="font-arabic text-olive-mid">{person.lineage_ar ?? 'غير محدد'}</dd>
+          </dl>
+        </div>
+      </article>
+    ) : (
+      <div class="card p-12 text-center">
+        <h2 class="font-serif text-2xl text-olive-dark mb-2">Person Not Found</h2>
+        <p class="text-olive-mid">The requested person does not exist or is not yet verified.</p>
+        <a href="/branches" class="mt-4 inline-block text-gold hover:underline">← Back to Branches</a>
+      </div>
+    )}
+  </div>
+</Layout>
