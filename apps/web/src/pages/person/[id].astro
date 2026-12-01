@@ -1,10 +1,14 @@
 ---
 export const prerender = true;
 import Layout from '../../layouts/Layout.astro';
-import { getPerson } from '@lib/supabase';
+import { getPerson, supabase } from '@lib/supabase';
+
 export async function getStaticPaths() {
-  return [{ params: { id: '1' } }];
+  const { data, error } = await supabase.from('people').select('id').limit(5000);
+  if (error || !data) return [];
+  return data.map(p => ({ params: { id: String(p.id) } }));
 }
+
 const { id } = Astro.params;
 const person = await getPerson(Number(id));
 ---

@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CertificateVerify from '@components/CertificateVerify.tsx';
 ---
 
 <Layout title="Shajra Certificate — Sadat Lineage">
@@ -10,10 +11,7 @@ import Layout from '../layouts/Layout.astro';
       <p class="text-olive-mid max-w-2xl mx-auto">Generate verified lineage certificates with QR code verification.</p>
     </header>
     <div id="certificate-app" class="card p-6 min-h-[500px]">
-      <p class="text-center text-olive-mid">Certificate Generator loads here...</p>
+      <CertificateVerify client:visible />
     </div>
   </div>
-  <script>
-    import('/src/components/CertificateVerify.tsx').then(m => m.default()).catch(console.error);
-  </script>
 </Layout>
