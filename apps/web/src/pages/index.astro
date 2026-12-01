@@ -156,5 +156,53 @@ import CertificateVerify from "@components/CertificateVerify.tsx";
 </Layout>
 
 <script>
+  const faqButtons = document.querySelectorAll<HTMLButtonElement>("#faq-list button[aria-controls]");
+
+  function setFaqExpanded(button: HTMLButtonElement, expanded: boolean) {
+    button.setAttribute("aria-expanded", String(expanded));
+    const panelId = button.getAttribute("aria-controls");
+    if (panelId) document.getElementById(panelId)?.classList.toggle("hidden", !expanded);
+    const icon = button.querySelector("svg");
+    if (icon) icon.style.transform = expanded ? "rotate(180deg)" : "";
+  }
+
+  for (const button of faqButtons) {
+    button.addEventListener("click", () => {
+      const opening = button.getAttribute("aria-expanded") !== "true";
+      for (const item of faqButtons) setFaqExpanded(item, item === button && opening);
+    });
+  }
+
+  const archiveStats = document.querySelector('[aria-label="Archive Statistics"]');
+  if (archiveStats && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+
+      for (const counter of document.querySelectorAll(
+        "#stat-people, #stat-marriages, #stat-generations, #stat-centuries, #global-tasbeeh"
+      )) {
+        const label = counter.textContent?.trim() ?? "";
+        const value = /^(\d[\d,]*)(\+?)$/.exec(label);
+        if (!value) continue;
+        const target = Number(value[1].replaceAll(",", ""));
+        const suffix = value[2];
+        let start: number | undefined;
+        function update(now: number) {
+          start ??= now;
+          const progress = Math.min((now - start) / 1500, 1);
+          const eased = 1 - (1 - progress) ** 3;
+          counter.textContent = progress < 1
+            ? Math.floor(eased * target).toLocaleString("en") + suffix
+            : label;
+          if (progress < 1) requestAnimationFrame(update);
+        }
+
+        requestAnimationFrame(update);
+      }
+    });
+    observer.observe(archiveStats);
+  }
+</script>
 
 <style is:global>@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}</style>
