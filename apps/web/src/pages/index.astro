@@ -11,16 +11,20 @@ import CertificateVerify from "@components/CertificateVerify.tsx";
 >
   <section class="relative py-16 md:py-28 lg:py-36 overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-4xl mx-auto">
-        <div class="inline-flex items-center gap-2 bg-cream/80 border border-gold-200 rounded-full px-4 py-2 mb-6 text-sm font-medium">
-          <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-gold-500"></span></span>
-          <span class="text-olive-dark">LIVE</span>
-          <span class="font-arabic text-gold">شجرہ نسب</span>
-        </div>
-        <h1 class="font-serif text-4xl md:text-6xl lg:text-7xl font-bold text-olive-dark leading-tight tracking-tight mb-6">
-          Shajjra: Shajra-e-Nasab<br /><span class="font-arabic text-2xl md:text-3xl lg:text-4xl font-normal text-gold block mt-2">شجرہ نسب</span>
-        </h1>
-        <p class="text-lg md:text-xl text-olive-mid max-w-2xl mx-auto mb-10 leading-relaxed">Living Syed Family Tree &amp; Shajra Shareef Archive — Preserving forty-five generations of continuous genealogical records tracing directly back to Ameer-Ul-Momineen Hazrat Imam Ali (ع).</p>
+      <div class="text-center max-w-4xl mx-auto space-y-4">
+        <p class="font-arabic text-2xl md:text-3xl leading-relaxed text-gold whitespace-nowrap">
+          بسم الله الرحمن الرحيم
+        </p>
+        <p class="font-arabic text-3xl md:text-4xl leading-relaxed text-olive-dark whitespace-nowrap">
+          الحمد لله رب العالمين والصلاة والسلام على سيدنا
+        </p>
+        <p class="font-arabic text-4xl md:text-5xl leading-relaxed text-olive-primary whitespace-nowrap animate-pulse glow-text" dir="rtl">
+          انما يريد الله ليذهب عنكم الرجس اهل البيت ويطهركم تطهيرا
+        </p>
+        <p class="text-sm text-olive-mid">(سورة الأحزاب: 33)</p>
+        <p class="text-sm text-olive-mid max-w-2xl mx-auto leading-relaxed italic">
+          "Verily, Allah intends only to remove all impurity from you, O People of the House (Ahl al-Bayt), and to purify you with a thorough purification."
+        </p>
         <div class="relative max-w-2xl mx-auto mb-12" id="search">
           <label for="hero-search" class="sr-only">Search family archive by name</label>
           <input type="search" id="hero-search" placeholder="Enter name, nickname, or relation..." class="w-full pl-12 pr-36 py-4.5 text-base md:text-lg bg-white border-2 border-olive-soft rounded-xl shadow-soft focus:border-gold-400 focus:ring-4 focus:ring-gold-100 focus:ring-offset-2 focus:ring-offset-white transition-all placeholder:text-olive-mid" aria-label="Search family archive" />
@@ -39,6 +43,20 @@ import CertificateVerify from "@components/CertificateVerify.tsx";
         </div>
       </div>
     </div>
+
+    <style is:global>
+      .glow-text {
+        text-shadow: 0 0 10px rgba(200, 157, 84, 0.6), 0 0 20px rgba(200, 157, 84, 0.4), 0 0 30px rgba(200, 157, 84, 0.2);
+        animation: glow-pulse 3s ease-in-out infinite;
+      }
+      @keyframes glow-pulse {
+        0%, 100% { text-shadow: 0 0 10px rgba(200, 157, 84, 0.6), 0 0 20px rgba(200, 157, 84, 0.4), 0 0 30px rgba(200, 157, 84, 0.2); }
+        50% { text-shadow: 0 0 20px rgba(200, 157, 84, 0.8), 0 0 30px rgba(200, 157, 84, 0.6), 0 0 40px rgba(200, 157, 84, 0.4); }
+      }
+      @media (max-width: 640px) {
+        .whitespace-nowrap { white-space: normal; word-break: break-word; }
+      }
+    </style>
   </section>
 
   <section class="bg-white border-y border-olive-soft py-8">
