@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import PortalTiles from "@components/PortalTiles.astro";
 import TasbeehCounter from "@components/TasbeehCounter.tsx";
 import TreeCanvas from "@components/TreeCanvas.tsx";
 import CertificateVerify from "@components/CertificateVerify.tsx";
@@ -22,6 +23,34 @@ const { data: featuredPeople } = await supabase
   title="Shajjra — Shajra-e-Nasab | Sadat Lineage" 
   description="Living Syed Family Tree & Shajra Shareef Archive preserving 45 generations back to Hazrat Imam Ali (ع). Search lineage, generate certificates, explore interactive trees."
 >
+  <section class="portal-wrap portal-hero" aria-labelledby="portal-title">
+    <div class="portal-hero-card">
+      <h1 id="portal-title">Preserving Generations of <em>Sadat Lineage</em> &amp; Heritage</h1>
+      <p>Explore the Sadat genealogy archive, trace family connections, request a lineage certificate, and access the Shia toolkit.</p>
+      <div class="portal-hero-actions">
+        <a class="portal-button portal-button--gold" href="#search">Search the Shajra</a>
+        <a class="portal-button portal-button--olive" href="/toolkit/">Open Shia Toolkit</a>
+      </div>
+    </div>
+  </section>
+
+  <PortalTiles />
+
+  <section class="portal-wrap portal-section" id="search" aria-labelledby="portal-search-title">
+    <div class="portal-panel">
+      <h2 id="portal-search-title">Global Sadat Shajra Search Engine</h2>
+      <p class="portal-search-note">Search public family records by English or Urdu name, or by person code.</p>
+      <form id="hero-search-form" class="portal-search-form" role="search">
+        <label for="hero-search" class="sr-only">Search the family archive</label>
+        <input type="search" id="hero-search" required maxlength="80" placeholder="Enter a name or person code…" />
+        <button type="submit" class="portal-button portal-button--olive">Search Shajra</button>
+        <button type="reset" class="portal-button portal-button--quiet">Reset</button>
+      </form>
+      <p id="hero-search-status" class="portal-search-status" role="status"></p>
+      <ul id="hero-search-results" class="portal-search-results"></ul>
+    </div>
+  </section>
+
   <section class="relative py-16 md:py-28 lg:py-36 overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-4xl mx-auto space-y-4">
@@ -38,17 +67,6 @@ const { data: featuredPeople } = await supabase
         <p class="text-sm text-olive-mid max-w-2xl mx-auto leading-relaxed italic">
           "Verily, Allah intends only to remove all impurity from you, O People of the House (Ahl al-Bayt), and to purify you with a thorough purification."
         </p>
-        <div class="relative max-w-2xl mx-auto mb-12" id="search">
-          <form id="hero-search-form" class="relative" role="search">
-            <label for="hero-search" class="sr-only">Search family archive by name</label>
-            <input type="search" id="hero-search" required maxlength="80" placeholder="Enter a name or person code…" class="w-full pl-12 pr-36 py-4.5 text-base md:text-lg bg-white border-2 border-olive-soft rounded-xl shadow-soft focus:border-gold-400 focus:ring-4 focus:ring-gold-100 focus:ring-offset-2 focus:ring-offset-white transition-all placeholder:text-olive-mid" aria-label="Search family archive" />
-            <svg class="absolute left-4 top-1/2 -translate-y-1/2 h-6 w-6 text-olive-mid pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-            <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2.5 bg-gold text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors focus:ring-2 focus:ring-gold-500 focus:ring-offset-2">Search</button>
-            <button type="reset" class="absolute right-36 top-1/2 -translate-y-1/2 text-sm text-olive-mid hover:text-olive-dark font-medium hidden sm:block">Reset</button>
-          </form>
-          <p id="hero-search-status" class="mt-3 text-left text-sm text-olive-mid" role="status"></p>
-          <ul id="hero-search-results" class="mt-2 space-y-2 text-left"></ul>
-        </div>
         <div class="flex flex-wrap items-center justify-center gap-3 text-sm">
           <span class="text-olive-mid font-medium">Quick Explore:</span>
           <a href="#tasbeeh" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📿</span> Tasbeeh Counter</a>
@@ -203,6 +221,14 @@ const { data: featuredPeople } = await supabase
         <article class="group p-6 bg-cream border border-olive-soft rounded-2xl hover:border-gold-300 hover:shadow-card transition-all"><div class="flex items-start gap-4"><div class="shrink-0 w-12 h-12 rounded-xl bg-gold-50 text-gold flex items-center justify-center text-2xl">☪️</div><div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Sacred Roots</h3><p class="text-sm text-olive-mid mb-2">Family Tree of Hazrat Ali &amp; Imam Hussain (ع) (شجرہ مبارک)</p><p class="text-sm text-olive-mid line-clamp-2">Sacred lineages of the Ahl al-Bayt, Karbala survivors, Imam Zayn al-Abidin (ع), and 45-generation global Sadaat branches.</p><a href="/branches" class="inline-flex items-center gap-1 text-sm font-medium text-gold mt-2 group-hover:translate-x-1 transition-transform">Explore Lineage →</a></div></div></article>
         <article class="group p-6 bg-cream border border-olive-soft rounded-2xl hover:border-gold-300 hover:shadow-card transition-all"><div class="flex items-start gap-4"><div class="shrink-0 w-12 h-12 rounded-xl bg-olive-light text-olive-dark flex items-center justify-center text-2xl">🏛️</div><div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Free Archive Guide</h3><p class="text-sm text-olive-mid mb-2">Free Genealogy Archives: Search Without Membership</p><p class="text-sm text-olive-mid line-clamp-2">Ranked comparison of top free genealogy websites (FamilySearch, Internet Archive, Shajjra) &amp; how to search 100% free by name.</p><a href="/submit" class="inline-flex items-center gap-1 text-sm font-medium text-gold mt-2 group-hover:translate-x-1 transition-transform">Explore Archive Guide →</a></div></div></article>
       </div>
+    </div>
+  </section>
+
+  <section class="portal-wrap portal-section portal-updates" id="archive-updates" aria-labelledby="portal-updates-title">
+    <div class="portal-panel">
+      <h2 id="portal-updates-title">Archive Updates</h2>
+      <p>The archive now supports search by English or Urdu name and person code.</p>
+      <a class="text-olive-dark underline" href="/branches/">Explore the interactive family tree</a>
     </div>
   </section>
 

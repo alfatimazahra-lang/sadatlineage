@@ -1,11 +1,19 @@
 ---
+import "../styles/portal.css";
+
 interface Props {
   title: string;
   description?: string;
   canonical?: string;
 }
 const { title, description = 'Global canonical Sadat genealogy archive & Shia community portal.', canonical } = Astro.props;
-const canonicalURL = canonical ? new URL(canonical, Astro.site).href : Astro.site?.href;
+const canonicalURL = Astro.site ? new URL(canonical ?? Astro.url.pathname, Astro.site).href : undefined;
+const links = [
+  ['Archive', '/'], ['Branches', '/branches/'], ['Quran', '/quran/'], ['Duas', '/duas/'],
+  ['Toolkit', '/toolkit/'], ['Certificate', '/certificate/'], ['Submit a record', '/submit/'],
+  ['Matrimony', '/matrimony/'], ['Admin', '/admin/'], ['Legal & Privacy', '/legal/'],
+];
+const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -38,95 +46,39 @@ const canonicalURL = canonical ? new URL(canonical, Astro.site).href : Astro.sit
     description: description,
   })} />
 </head>
-<body class="font-sans bg-cream text-text-dark antialiased">
-  <header class="bg-white/80 backdrop-blur-md border-b border-border-color sticky top-0 z-50">
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
-      <div class="flex h-16 items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <a href="/" class="flex items-center gap-3" aria-label="Sadat Lineage Home">
-            <div class="w-10 h-10 rounded-lg bg-olive-primary flex items-center justify-center text-white font-arabic font-bold text-xl">سل</div>
-            <span class="font-serif text-xl font-bold text-olive-dark hidden sm:block">SADAT LINEAGE</span>
-          </a>
-        </div>
-        <div class="hidden md:flex items-center gap-1">
-          <a href="/" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Archive</a>
-          <a href="/quran" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Quran</a>
-          <a href="/toolkit" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Toolkit</a>
-          <a href="/certificate" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Certificate</a>
-          <a href="/submit" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Submit</a>
-          <a href="/matrimony" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Matrimony</a>
-          <a href="/admin" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Admin</a>
-          <a href="/auth" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-olive-primary hover:bg-olive-dark transition">Sign In</a>
-        </div>
-        <button class="md:hidden p-2 rounded-md text-olive-dark hover:bg-olive-light transition" aria-label="Menu" aria-expanded="false">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
-        </button>
+<body class="portal-site">
+  <header class="portal-header">
+    <div class="portal-wrap portal-top-bar">
+      <a class="portal-brand" href="/" aria-label="Sadat Lineage home">
+        <span class="portal-crest" aria-hidden="true">سل</span>
+        <span>
+          <strong class="portal-brand-title">SADAT LINEAGE</strong>
+          <small class="portal-brand-subtitle">Global Sadat Genealogy Archive &amp; Shia Portal</small>
+        </span>
+      </a>
+      <div class="portal-actions">
+        <details class="portal-navigation">
+          <summary class="portal-button portal-button--quiet">Menu</summary>
+          <nav class="portal-nav-links" aria-label="Main navigation">
+            {links.map(([label, href]) => <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>)}
+          </nav>
+        </details>
+        <a class="portal-button portal-button--gold" href="/auth/">Sign In</a>
       </div>
-    </nav>
+    </div>
   </header>
   <main id="main-content" class="min-h-[calc(100vh-200px)]">
     <slot />
   </main>
-  <footer class="bg-olive-dark text-cream/70 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-        <div>
-          <h3 class="font-serif text-lg font-semibold text-white mb-3">SADAT LINEAGE</h3>
-          <p class="text-sm leading-relaxed">Global canonical Sadat genealogy archive preserving Shia Sayyid heritage through verified records, Quranic resources, and community tools.</p>
-        </div>
-        <div>
-          <h4 class="font-medium text-white mb-3">Quick Links</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="/branches" class="hover:text-gold transition">Branches</a></li>
-            <li><a href="/quran" class="hover:text-gold transition">Quran Reader</a></li>
-            <li><a href="/certificate" class="hover:text-gold transition">Certificates</a></li>
-            <li><a href="/matrimony" class="hover:text-gold transition">Matrimony</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="font-medium text-white mb-3">Resources</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="/toolkit" class="hover:text-gold transition">Shia Toolkit</a></li>
-            <li><a href="/duas" class="hover:text-gold transition">Duas & Ziyarat</a></li>
-            <li><a href="/submit" class="hover:text-gold transition">Submit Record</a></li>
-            <li><a href="/legal" class="hover:text-gold transition">Legal & Privacy</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="font-medium text-white mb-3">Connect</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="mailto:info@sadatlineage.in" class="hover:text-gold transition">info@sadatlineage.in</a></li>
-            <li><a href="https://github.com/sadatlineage" target="_blank" rel="noopener" class="hover:text-gold transition">GitHub</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="mt-8 pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
-        <p>© {new Date().getFullYear()} Sadat Lineage. All rights reserved.</p>
-        <p class="font-arabic text-gold">وَٱللَّهُ غَالِبٌ عَلَىٰ أَمْرِهِ</p>
-      </div>
+  <footer class="portal-footer">
+    <div class="portal-wrap portal-footer-inner">
+      <p><strong>SADAT LINEAGE ARCHIVE</strong> · © {new Date().getFullYear()}</p>
+      <nav class="portal-footer-links" aria-label="Footer links">
+        <a href="/legal/#privacy">Privacy</a>
+        <a href="/legal/#terms">Terms</a>
+        <a href="/legal/#contact">Contact</a>
+      </nav>
     </div>
   </footer>
-  <script is:inline>
-    const menuBtn = document.querySelector('header button[aria-label="Menu"]');
-    const navLinks = document.querySelector('header .hidden.md\\:flex');
-    if (menuBtn && navLinks) {
-      menuBtn.addEventListener('click', () => {
-        const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
-        menuBtn.setAttribute('aria-expanded', String(!expanded));
-        navLinks.classList.toggle('hidden');
-        navLinks.classList.toggle('flex');
-        navLinks.classList.toggle('flex-col');
-        navLinks.classList.toggle('absolute');
-        navLinks.classList.toggle('top-16');
-        navLinks.classList.toggle('left-0');
-        navLinks.classList.toggle('right-0');
-        navLinks.classList.toggle('bg-white');
-        navLinks.classList.toggle('p-4');
-        navLinks.classList.toggle('border-b');
-        navLinks.classList.toggle('border-border-color');
-        navLinks.classList.toggle('shadow-card');
-      });
-    }
-  </script>
 </body>
 </html>
