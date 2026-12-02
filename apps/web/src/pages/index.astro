@@ -1,1 +1,272 @@
-[ऊपर दिया पूरा कोड यहाँ पेस्ट करें]
+---
+import Layout from "../layouts/Layout.astro";
+import TasbeehCounter from "@components/TasbeehCounter.tsx";
+import TreeCanvas from "@components/TreeCanvas.tsx";
+import CertificateVerify from "@components/CertificateVerify.tsx";
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+const { data: featuredPeople } = await supabase
+  .from('public_people_view')
+  .select('id, person_code, full_name, full_name_ur, branch_name, global_generation, image_url')
+  .eq('verification_status', 'Verified')
+  .order('global_generation', { ascending: true })
+  .limit(8);
+---
+
+<Layout 
+  title="Shajjra — Shajra-e-Nasab | Sadat Lineage" 
+  description="Living Syed Family Tree & Shajra Shareef Archive preserving 45 generations back to Hazrat Imam Ali (ع). Search lineage, generate certificates, explore interactive trees."
+>
+  <section class="relative py-16 md:py-28 lg:py-36 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-4xl mx-auto space-y-4">
+        <p class="font-arabic text-2xl md:text-3xl leading-relaxed text-gold whitespace-nowrap">
+          بسم الله الرحمن الرحيم
+        </p>
+        <p class="font-arabic text-3xl md:text-4xl leading-relaxed text-olive-dark whitespace-nowrap">
+          الحمد لله رب العالمين والصلاة والسلام على سيدنا
+        </p>
+        <p class="font-arabic text-4xl md:text-5xl leading-relaxed text-olive-primary whitespace-nowrap animate-pulse glow-text" dir="rtl">
+          انما يريد الله ليذهب عنكم الرجس اهل البيت ويطهركم تطهيرا
+        </p>
+        <p class="text-sm text-olive-mid">(سورة الأحزاب: 33)</p>
+        <p class="text-sm text-olive-mid max-w-2xl mx-auto leading-relaxed italic">
+          "Verily, Allah intends only to remove all impurity from you, O People of the House (Ahl al-Bayt), and to purify you with a thorough purification."
+        </p>
+        <div class="relative max-w-2xl mx-auto mb-12" id="search">
+          <label for="hero-search" class="sr-only">Search family archive by name</label>
+          <input type="search" id="hero-search" placeholder="Enter name, nickname, or relation..." class="w-full pl-12 pr-36 py-4.5 text-base md:text-lg bg-white border-2 border-olive-soft rounded-xl shadow-soft focus:border-gold-400 focus:ring-4 focus:ring-gold-100 focus:ring-offset-2 focus:ring-offset-white transition-all placeholder:text-olive-mid" aria-label="Search family archive" />
+          <svg class="absolute left-4 top-1/2 -translate-y-1/2 h-6 w-6 text-olive-mid pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          <button class="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2.5 bg-gold text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors focus:ring-2 focus:ring-gold-500 focus:ring-offset-2">Search</button>
+          <button class="absolute right-36 top-1/2 -translate-y-1/2 text-sm text-olive-mid hover:text-olive-dark font-medium hidden sm:block">Reset</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-sm">
+          <span class="text-olive-mid font-medium">Quick Explore:</span>
+          <a href="#tasbeeh" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📿</span> Tasbeeh Counter</a>
+          <a href="#certificate" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📜</span> Lineage Certificate</a>
+          <a href="#guides" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📖</span> What is Shajra Nasab?</a>
+          <a href="#guides" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📋</span> Shajra Shareef Guide</a>
+          <a href="#guides" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">🏛️</span> Free Archive Guide</a>
+          <a href="#guides" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">🌐</span> Best Genealogy Sites</a>
+        </div>
+      </div>
+    </div>
+
+    <style is:global>
+      .glow-text {
+        text-shadow: 0 0 10px rgba(200, 157, 84, 0.6), 0 0 20px rgba(200, 157, 84, 0.4), 0 0 30px rgba(200, 157, 84, 0.2);
+        animation: glow-pulse 3s ease-in-out infinite;
+      }
+      @keyframes glow-pulse {
+        0%, 100% { text-shadow: 0 0 10px rgba(200, 157, 84, 0.6), 0 0 20px rgba(200, 157, 84, 0.4), 0 0 30px rgba(200, 157, 84, 0.2); }
+        50% { text-shadow: 0 0 20px rgba(200, 157, 84, 0.8), 0 0 30px rgba(200, 157, 84, 0.6), 0 0 40px rgba(200, 157, 84, 0.4); }
+      }
+      @media (max-width: 640px) {
+        .whitespace-nowrap { white-space: normal; word-break: break-word; }
+      }
+    </style>
+  </section>
+
+  <section class="py-16 bg-cream/50 border-y border-olive-soft">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-8 text-center">
+        Featured Lineage
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {featuredPeople?.map(person => (
+          <div class="bg-white p-6 rounded-2xl border border-olive-soft shadow-soft">
+            <div class="w-16 h-16 rounded-full bg-olive-light flex items-center justify-center mx-auto mb-4">
+              <span class="text-2xl">سل</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-olive-dark text-center mb-2">
+              {person.full_name}
+            </h3>
+            {person.full_name_ur && (
+              <p class="text-sm text-olive-mid text-center mb-2 font-arabic" dir="rtl">
+                {person.full_name_ur}
+              </p>
+            )}
+            <p class="text-xs text-gold text-center font-mono">
+              Gen {person.global_generation}
+            </p>
+            {person.branch_name && (
+              <p class="text-xs text-olive-mid text-center">
+                {person.branch_name}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white border-y border-olive-soft py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 text-center" aria-label="Archive Statistics">
+        <div class="p-4"><dt class="text-3xl md:text-4xl lg:text-5xl font-bold text-olive-dark font-arabic tabular-nums" id="stat-people">1,086+</dt><dd class="text-sm text-olive-mid font-medium mt-1">People Documented</dd></div>
+        <div class="p-4"><dt class="text-3xl md:text-4xl lg:text-5xl font-bold text-olive-dark font-arabic tabular-nums" id="stat-marriages">2</dt><dd class="text-sm text-olive-mid font-medium mt-1">Family Marriages</dd></div>
+        <div class="p-4"><dt class="text-3xl md:text-4xl lg:text-5xl font-bold text-olive-dark font-arabic tabular-nums" id="stat-generations">45+</dt><dd class="text-sm text-olive-mid font-medium mt-1">Continuous Generations</dd></div>
+        <div class="p-4"><dt class="text-3xl md:text-4xl lg:text-5xl font-bold text-olive-dark font-arabic tabular-nums" id="stat-centuries">14</dt><dd class="text-sm text-olive-mid font-medium mt-1">Centuries Heritage</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="tasbeeh" class="py-16 md:py-24 bg-cream/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div>
+          <h2 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-4">Live Spiritual Community Collective</h2>
+          <p class="text-olive-mid mb-6 max-w-xl">Worldwide Tasbeeh &amp; Durood: <span class="font-bold text-olive-dark" id="global-tasbeeh">1,871</span> Recitations</p>
+          <p class="text-olive-mid mb-8">Recite Tasbih-e-Fatima (33-33-34) with voice audio recitation or send Salawat to the Ahl al-Bayt.</p>
+          <div class="bg-white border border-olive-soft rounded-xl p-6 shadow-soft max-w-md"><TasbeehCounter client:visible /></div>
+        </div>
+        <div class="relative bg-white rounded-2xl shadow-card border border-olive-soft p-8 overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-br from-gold-50/50 to-transparent" aria-hidden="true"></div>
+          <div class="relative flex flex-col items-center text-center space-y-4">
+            <div class="text-6xl animate-bounce" style="animation: bounce 2s ease-in-out infinite;">📿</div>
+            <div class="font-arabic text-2xl text-gold">سُبْحَانَ اللَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ</div>
+            <div class="font-serif text-xl text-olive-dark">Tasbih-e-Fatima (33-33-34)</div>
+            <div class="grid grid-cols-3 gap-4 w-full max-w-xs mt-4">
+              <div class="bg-olive-light rounded-xl p-4"><div class="text-2xl font-bold text-olive-dark" id="count-subhan">0</div><div class="text-xs text-olive-mid">SubhanAllah (33)</div></div>
+              <div class="bg-olive-light rounded-xl p-4"><div class="text-2xl font-bold text-olive-dark" id="count-hamd">0</div><div class="text-xs text-olive-mid">Alhamdulillah (33)</div></div>
+              <div class="bg-olive-light rounded-xl p-4"><div class="text-2xl font-bold text-olive-dark" id="count-akbar">0</div><div class="text-xs text-olive-mid">Allahu Akbar (34)</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ancestor" class="py-16 md:py-24 bg-white">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="inline-flex items-center gap-2 text-sm font-medium text-gold mb-4">◊</div>
+      <h2 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-4">Root Ancestor of the Lineage</h2>
+      <p class="font-arabic text-2xl md:text-3xl text-gold mb-6">Ameer-Ul-Momineen Hazrat Imam Ali (ع)</p>
+      <p class="text-olive-mid mb-8 max-w-xl mx-auto">Origin of the recorded genealogical branches in the Shajjra archive.</p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4"><a href="/branches" class="px-8 py-3 bg-olive-primary text-white font-semibold rounded-xl hover:bg-olive-dark transition-colors">View Profile</a><a href="/branches" class="px-8 py-3 border-2 border-olive-primary text-olive-primary font-semibold rounded-xl hover:bg-olive-light transition-colors">Explore Tree</a></div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-cream/50 border-y border-olive-soft">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <a href="/branches" class="group bg-white p-6 rounded-2xl border border-olive-soft hover:border-gold-300 hover:shadow-card transition-all"><div class="text-4xl mb-3">📖</div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Archival Directory (A–Z)</h3><p class="text-sm text-olive-mid">Browse all 1,086+ recorded family members alphabetically</p><span class="inline-block mt-4 text-sm font-medium text-gold group-hover:translate-x-1 transition-transform">Browse Index →</span></a>
+        <a href="/toolkit" class="group bg-white p-6 rounded-2xl border border-olive-soft hover:border-gold-300 hover:shadow-card transition-all"><div class="text-4xl mb-3">🎂</div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Birthdays &amp; Calendar</h3><p class="text-sm text-olive-mid">Upcoming events &amp; Islamic calendar</p><span class="inline-block mt-4 text-sm font-medium text-gold group-hover:translate-x-1 transition-transform">View Calendar →</span></a>
+        <a href="/branches" class="group bg-white p-6 rounded-2xl border border-olive-soft hover:border-gold-300 hover:shadow-card transition-all"><div class="text-4xl mb-3">🪦</div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Resting Places</h3><p class="text-sm text-olive-mid">Cemetery records &amp; burial sites</p><span class="inline-block mt-4 text-sm font-medium text-gold group-hover:translate-x-1 transition-transform">Explore Maps →</span></a>
+        <a href="/certificate" class="group bg-gold text-white p-6 rounded-2xl hover:bg-gold-600 transition-all shadow-card shadow-gold-500/30" id="certificate"><div class="text-4xl mb-3">📜</div><h3 class="font-serif text-lg font-semibold mb-1">Generate Lineage Certificate</h3><p class="text-sm text-gold-50 mb-4">Free official Shajra certificate with QR verification</p><div class="bg-white/20 rounded-xl p-4"><CertificateVerify client:visible /></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="archive-glance" class="py-16 md:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <header class="text-center max-w-2xl mx-auto mb-16"><h2 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-4">The Archive At a Glance</h2><p class="text-olive-mid">Documenting lineage with archival rigor and spiritual reverence.</p></header>
+      <dl class="grid sm:grid-cols-2 lg:grid-cols-5 gap-6 text-center">
+        <div class="p-6 bg-cream border border-olive-soft rounded-2xl"><dt class="text-3xl md:text-4xl font-bold text-olive-dark font-arabic">1,086+</dt><dd class="text-sm text-olive-mid mt-1">Documented People</dd></div>
+        <div class="p-6 bg-cream border border-olive-soft rounded-2xl"><dt class="text-3xl md:text-4xl font-bold text-olive-dark font-arabic">2</dt><dd class="text-sm text-olive-mid mt-1">Documented Marriages</dd></div>
+        <div class="p-6 bg-cream border border-olive-soft rounded-2xl"><dt class="text-3xl md:text-4xl font-bold text-olive-dark font-arabic">45+</dt><dd class="text-sm text-olive-mid mt-1">Connected Generations</dd></div>
+        <div class="p-6 bg-cream border border-olive-soft rounded-2xl"><dt class="text-3xl md:text-4xl font-bold text-olive-dark font-arabic">600+ CE</dt><dd class="text-sm text-olive-mid mt-1">Earliest Forebear</dd></div>
+        <div class="p-6 bg-gold-50 border border-gold-200 rounded-2xl"><dt class="text-3xl md:text-4xl font-bold text-gold font-arabic">✓</dt><dd class="text-sm text-gold-700 mt-1 font-medium">Archival Verification</dd></div>
+      </dl>
+      <div class="text-center mt-10"><a href="/certificate" class="inline-flex items-center gap-2 px-6 py-3 border-2 border-gold text-gold font-semibold rounded-xl hover:bg-gold-50 transition-colors"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>Generate Lineage Certificate</a></div>
+    </div>
+  </section>
+
+  <section id="features" class="py-16 md:py-24 bg-cream/50 border-y border-olive-soft">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <header class="text-center max-w-2xl mx-auto mb-16"><h2 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-4">Living Lineage</h2><p class="text-olive-mid">Preserving Generations of Ancestral Memory — A comprehensive digital repository transforming handwritten family manuscripts into an accessible, searchable genealogical archive for families worldwide.</p></header>
+      <div class="grid md:grid-cols-3 gap-8">
+        <article class="bg-white rounded-2xl border border-olive-soft overflow-hidden shadow-soft hover:shadow-card transition-shadow"><div class="p-6"><div class="text-4xl mb-4">14<span class="text-base font-normal text-olive-mid ml-1"> Centuries</span></div><h3 class="font-serif text-xl font-bold text-olive-dark mb-2">14 Centuries of Heritage</h3><p class="text-olive-mid mb-4">Documenting 45 connected generations originating from Hazrat Imam Ali (ع), linking ancestral origins in the Arabian Peninsula through historical migrations to South Asia.</p><a href="/branches" class="inline-flex items-center gap-1 text-sm font-medium text-gold hover:text-gold-600">Learn About Archive →</a></div></article>
+        <article class="bg-white rounded-2xl border border-olive-soft overflow-hidden shadow-soft hover:shadow-card transition-shadow"><div class="p-6"><div class="text-4xl mb-4">🌳</div><h3 class="font-serif text-xl font-bold text-olive-dark mb-2">Interactive Trees &amp; Charts</h3><p class="text-olive-mid mb-4">Explore ancestry through interactive descendant trees, multi-generation pedigree charts, and drag-and-zoom family diagrams.</p><div class="bg-olive-light rounded-xl p-4 mt-4"><TreeCanvas client:visible /></div><a href="/branches" class="inline-flex items-center gap-1 text-sm font-medium text-gold hover:text-gold-600 mt-4 block">Explore Directory (A–Z) →</a></div></article>
+        <article class="bg-white rounded-2xl border border-olive-soft overflow-hidden shadow-soft hover:shadow-card transition-shadow"><div class="p-6"><div class="text-4xl mb-4">✅</div><h3 class="font-serif text-xl font-bold text-olive-dark mb-2">Verified Archival Custody</h3><p class="text-olive-mid mb-4">Curated under traditional genealogical standards with verified primary manuscripts, cemetery records, and verified submissions reviewed by the archive custodian.</p><a href="/submit" class="inline-flex items-center gap-1 text-sm font-medium text-gold hover:text-gold-600">Read Historical Essays →</a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="guides" class="py-16 md:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <header class="text-center max-w-2xl mx-auto mb-16"><h2 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-4">Archival Research &amp; Guides</h2><p class="text-olive-mid">Essential Lineage &amp; Shajra Research — Explore authoritative guides on Islamic genealogy, checking family trees online, spiritual silsilas, and historical dynasties.</p></header>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <article class="group p-6 bg-cream border border-olive-soft rounded-2xl hover:border-gold-300 hover:shadow-card transition-all"><div class="flex items-start gap-4"><div class="shrink-0 w-12 h-12 rounded-xl bg-gold-50 text-gold flex items-center justify-center text-2xl">🔍</div><div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Online Search</h3><p class="text-sm text-olive-mid mb-2">Shajra Nasab Check Online by Name (اپنا شجرہ نسب تلاش کریں)</p><p class="text-sm text-olive-mid line-clamp-2">Complete methodology for searching your family tree: NADRA FRC vs Patwari records, and searching 45 generations by name.</p><a href="/branches" class="inline-flex items-center gap-1 text-sm font-medium text-gold mt-2 group-hover:translate-x-1 transition-transform">Search Guide →</a></div></div></article>
+        <article class="group p-6 bg-cream border border-olive-soft rounded-2xl hover:border-gold-300 hover:shadow-card transition-all"><div class="flex items-start gap-4"><div class="shrink-0 w-12 h-12 rounded-xl bg-gold-50 text-gold flex items-center justify-center text-2xl">📜</div><div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Foundational Guide</h3><p class="text-sm text-olive-mid mb-2">What is Shajra Nasab? Meaning in English &amp; Urdu (شجرہ نسب کیا ہے)</p><p class="text-sm text-olive-mid line-clamp-2">Scriptural foundations of Ilm al-Ansab, biological inheritance, consanguinity in cousin marriages, and family tree preservation.</p><a href="/duas" class="inline-flex items-center gap-1 text-sm font-medium text-gold mt-2 group-hover:translate-x-1 transition-transform">Read Essay →</a></div></div></article>
+        <article class="group p-6 bg-cream border border-olive-soft rounded-2xl hover:border-gold-300 hover:shadow-card transition-all"><div class="flex items-start gap-4"><div class="shrink-0 w-12 h-12 rounded-xl bg-olive-light text-olive-dark flex items-center justify-center text-2xl">📿</div><div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-olive-primary transition-colors">Spiritual Silsila</h3><p class="text-sm text-olive-mid mb-2">Shajra Attaria &amp; Silsila Qadria Razvia Explained (شجرہ عطاریہ)</p><p class="text-sm text-olive-mid line-clamp-2">Complete spiritual Isnad of Shajra Sharif back to Ghaus-e-Azam, daily recitation etiquette, and biological vs spiritual lineage.</p><a href="/duas" class="inline-flex items-center gap-1 text-sm font-medium text-olive-primary mt-2 group-hover:translate-x-1 transition-transform">Explore Chain →</a></div></div></article>
+        <article class="group p-6 bg-cream border border-olive-soft rounded-2xl hover:border-gold-300 hover:shadow-card transition-all"><div class="flex items-start gap-4"><div class="shrink-0 w-12 h-12 rounded-xl bg-olive-light text-olive-dark flex items-center justify-center text-2xl">👑</div><div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Historical Lineage</h3><p class="text-sm text-olive-mid mb-2">Syed Babar Ali &amp; Syed Maratib Ali Family Tree (خاندán سید بابر علی)</p><p class="text-sm text-olive-mid line-clamp-2">Verified genealogy of the prominent Lahore dynasty, matriarchs Murtazai Begum and Mubarak Begum, and ancestral Zaidi Sadaat roots.</p><a href="/branches" class="inline-flex items-center gap-1 text-sm font-medium text-gold mt-2 group-hover:translate-x-1 transition-transform">View Family Tree →</a></div></div></article>
+        <article class="group p-6 bg-cream border border-olive-soft rounded-2xl hover:border-gold-300 hover:shadow-card transition-all"><div class="flex items-start gap-4"><div class="shrink-0 w-12 h-12 rounded-xl bg-gold-50 text-gold flex items-center justify-center text-2xl">☪️</div><div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Sacred Roots</h3><p class="text-sm text-olive-mid mb-2">Family Tree of Hazrat Ali &amp; Imam Hussain (ع) (شجرہ مبارک)</p><p class="text-sm text-olive-mid line-clamp-2">Sacred lineages of the Ahl al-Bayt, Karbala survivors, Imam Zayn al-Abidin (ع), and 45-generation global Sadaat branches.</p><a href="/branches" class="inline-flex items-center gap-1 text-sm font-medium text-gold mt-2 group-hover:translate-x-1 transition-transform">Explore Lineage →</a></div></div></article>
+        <article class="group p-6 bg-cream border border-olive-soft rounded-2xl hover:border-gold-300 hover:shadow-card transition-all"><div class="flex items-start gap-4"><div class="shrink-0 w-12 h-12 rounded-xl bg-olive-light text-olive-dark flex items-center justify-center text-2xl">🏛️</div><div><h3 class="font-serif text-lg font-semibold text-olive-dark mb-1 group-hover:text-gold transition-colors">Free Archive Guide</h3><p class="text-sm text-olive-mid mb-2">Free Genealogy Archives: Search Without Membership</p><p class="text-sm text-olive-mid line-clamp-2">Ranked comparison of top free genealogy websites (FamilySearch, Internet Archive, Shajjra) &amp; how to search 100% free by name.</p><a href="/submit" class="inline-flex items-center gap-1 text-sm font-medium text-gold mt-2 group-hover:translate-x-1 transition-transform">Explore Archive Guide →</a></div></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="py-16 md:py-24 bg-cream/50 border-y border-olive-soft">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <header class="text-center mb-12"><h2 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-4">Frequently Asked Questions</h2><p class="text-olive-mid">Understanding the Shajjra Archive — Common questions regarding genealogical methodology, ancestral records, and archival custody.</p></header>
+      <dl class="space-y-4" id="faq-list">
+        <div class="bg-white rounded-2xl border border-olive-soft overflow-hidden"><button class="w-full px-6 py-5 flex items-center justify-between gap-4 text-left focus:ring-2 focus:ring-gold-400 focus:ring-inset" aria-expanded="false" aria-controls="faq-1"><span class="font-serif text-lg font-semibold text-olive-dark pr-8">What is a Shajra-e-Nasab (شجرہ نسب)?</span><svg class="shrink-0 h-5 w-5 text-olive-mid transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></button><div id="faq-1" class="px-6 pb-6 pt-0 border-t border-olive-soft hidden"><p class="text-olive-mid leading-relaxed">A Shajra-e-Nasab is an archival genealogical lineage chart documenting familial descent across generations. In the Syed family tradition, it meticulously records parent-child lineages linking living branches back across 45 generations to Hazrat Imam Ali (ع).</p></div></div>
+        <div class="bg-white rounded-2xl border border-olive-soft overflow-hidden"><button class="w-full px-6 py-5 flex items-center justify-between gap-4 text-left focus:ring-2 focus:ring-gold-400 focus:ring-inset" aria-expanded="false" aria-controls="faq-2"><span class="font-serif text-lg font-semibold text-olive-dark pr-8">How are genealogical records verified in the Shajjra archive?</span><svg class="shrink-0 h-5 w-5 text-olive-mid transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></button><div id="faq-2" class="px-6 pb-6 pt-0 border-t border-olive-soft hidden"><p class="text-olive-mid leading-relaxed">Records are curated under traditional genealogical standards (Ilm al-Ansab) with verified primary manuscripts, cemetery records (Resting Places), and verified submissions reviewed by the archive custodian. Cross-referencing with historical texts and NADRA/FRC records is applied where available.</p></div></div>
+        <div class="bg-white rounded-2xl border border-olive-soft overflow-hidden"><button class="w-full px-6 py-5 flex items-center justify-between gap-4 text-left focus:ring-2 focus:ring-gold-400 focus:ring-inset" aria-expanded="false" aria-controls="faq-3"><span class="font-serif text-lg font-semibold text-olive-dark pr-8">Can diaspora family members search and trace their ancestors here?</span><svg class="shrink-0 h-5 w-5 text-olive-mid transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></button><div id="faq-3" class="px-6 pb-6 pt-0 border-t border-olive-soft hidden"><p class="text-olive-mid leading-relaxed">Yes. The digital archive is designed for global access. Diaspora members can search by name, nickname, or ancestral branch. The interactive tree supports drag-and-zoom exploration on mobile and desktop.</p></div></div>
+        <div class="bg-white rounded-2xl border border-olive-soft overflow-hidden"><button class="w-full px-6 py-5 flex items-center justify-between gap-4 text-left focus:ring-2 focus:ring-gold-400 focus:ring-inset" aria-expanded="false" aria-controls="faq-4"><span class="font-serif text-lg font-semibold text-olive-dark pr-8">How does Shajjra protect the privacy of living family members?</span><svg class="shrink-0 h-5 w-5 text-olive-mid transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></button><div id="faq-4" class="px-6 pb-6 pt-0 border-t border-olive-soft hidden"><p class="text-olive-mid leading-relaxed">Living individuals' sensitive data (contact details, exact addresses) is redacted by default. Only names and lineage connections are public. Family members can request enhanced privacy or data correction via the Contact &amp; Submissions portal.</p></div></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-olive-dark text-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center"><h2 class="font-serif text-3xl md:text-4xl font-bold text-white mb-4">Ready to Discover Your Lineage?</h2><p class="text-olive-light mb-8 max-w-2xl mx-auto">Join thousands of Sadat families preserving their heritage with verified records and canonical genealogies.</p><div class="flex flex-wrap justify-center gap-4"><a href="/submit" class="px-8 py-3 bg-gold text-white font-semibold rounded-xl hover:bg-gold-600 transition-colors">Submit Your Record</a><a href="/auth" class="px-8 py-3 border-2 border-gold text-gold font-semibold rounded-xl hover:bg-gold-50 transition-colors">Sign In</a></div></div>
+  </section>
+</Layout>
+
+<script>
+  const faqButtons = document.querySelectorAll<HTMLButtonElement>("#faq-list button[aria-controls]");
+
+  function setFaqExpanded(button: HTMLButtonElement, expanded: boolean) {
+    button.setAttribute("aria-expanded", String(expanded));
+    const panelId = button.getAttribute("aria-controls");
+    if (panelId) document.getElementById(panelId)?.classList.toggle("hidden", !expanded);
+    const icon = button.querySelector("svg");
+    if (icon) icon.style.transform = expanded ? "rotate(180deg)" : "";
+  }
+
+  for (const button of faqButtons) {
+    button.addEventListener("click", () => {
+      const opening = button.getAttribute("aria-expanded") !== "true";
+      for (const item of faqButtons) setFaqExpanded(item, item === button && opening);
+    });
+  }
+
+  const archiveStats = document.querySelector('[aria-label="Archive Statistics"]');
+  if (archiveStats && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+
+      for (const counter of document.querySelectorAll(
+        "#stat-people, #stat-marriages, #stat-generations, #stat-centuries, #global-tasbeeh"
+      )) {
+        const label = counter.textContent?.trim() ?? "";
+        const value = /^(\d[\d,]*)(\+?)$/.exec(label);
+        if (!value) continue;
+        const target = Number(value[1].replaceAll(",", ""));
+        const suffix = value[2];
+        let start: number | undefined;
+        function update(now: number) {
+          start ??= now;
+          const progress = Math.min((now - start) / 1500, 1);
+          const eased = 1 - (1 - progress) ** 3;
+          counter.textContent = progress < 1
+            ? Math.floor(eased * target).toLocaleString("en") + suffix
+            : label;
+          if (progress < 1) requestAnimationFrame(update);
+        }
+
+        requestAnimationFrame(update);
+      }
+    });
+    observer.observe(archiveStats);
+  }
+</script>
+
+<style is:global>@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}</style>
