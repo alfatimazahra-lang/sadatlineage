@@ -1,0 +1,194 @@
+diff --git a/apps/web/src/components/TreeCanvas.tsx b/apps/web/src/components/TreeCanvas.tsx
+index e187f62..add9d97 100644
+--- a/apps/web/src/components/TreeCanvas.tsx
++++ b/apps/web/src/components/TreeCanvas.tsx
+@@ -22,6 +22,18 @@ interface Node extends Person {
+ const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
+ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+ 
++const layout = (node: Node, x: number, y: number, spacing: number) => {
++  node.x = x;
++  node.y = y;
++  if (node.children.length > 0) {
++    const childSpacing = spacing / Math.max(node.children.length, 1);
++    const startX = x - (node.children.length - 1) * childSpacing / 2;
++    node.children.forEach((child, i) => {
++      layout(child, startX + i * childSpacing, y + 140, spacing * 0.85);
++    });
++  }
++};
++
+ export default function TreeCanvas() {
+   const [tree, setTree] = useState<Node | null>(null);
+   const [loading, setLoading] = useState(true);
+@@ -92,7 +104,10 @@ export default function TreeCanvas() {
+ 
+       roots.sort((a, b) => (a.global_generation || 0) - (b.global_generation || 0));
+ 
+-      setTree(roots[0] || null);
++      const root = roots[0];
++      if (!root) throw new Error('No root ancestor was found.');
++      layout(root, 0, 0, 500);
++      setTree(root);
+     } catch (err: any) {
+       setError(err.message || 'ट्री लोड करने में त्रुटि');
+     } finally {
+@@ -100,24 +115,6 @@ export default function TreeCanvas() {
+     }
+   };
+ 
+-  const layout = (node: Node, x: number, y: number, spacing: number) => {
+-    node.x = x;
+-    node.y = y;
+-    if (node.children.length > 0) {
+-      const childSpacing = spacing / Math.max(node.children.length, 1);
+-      const startX = x - (node.children.length - 1) * childSpacing / 2;
+-      node.children.forEach((child, i) => {
+-        layout(child, startX + i * childSpacing, y + 140, spacing * 0.85);
+-      });
+-    }
+-  };
+-
+-  useEffect(() => {
+-    if (tree) {
+-      layout(tree, 0, 0, 500);
+-    }
+-  }, [tree]);
+-
+   const collectLinks = (node: Node, acc: { from: Node; to: Node }[] = []): { from: Node; to: Node }[] => {
+     node.children.forEach(child => {
+       acc.push({ from: node, to: child });
+@@ -181,6 +178,7 @@ export default function TreeCanvas() {
+       {tree && (
+         <svg
+           ref={svgRef}
++          viewBox="-400 -65 800 600"
+           className="w-full h-[600px]"
+           style={{
+             transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
+diff --git a/apps/web/src/pages/branches.astro b/apps/web/src/pages/branches.astro
+index 8b6b6ed..a5620dd 100644
+--- a/apps/web/src/pages/branches.astro
++++ b/apps/web/src/pages/branches.astro
+@@ -1,5 +1,6 @@
+ ---
+ import Layout from '../layouts/Layout.astro';
++import TreeCanvas from '@components/TreeCanvas.tsx';
+ ---
+ 
+ <Layout title="Branches — Sadat Lineage">
+@@ -9,10 +10,7 @@ import Layout from '../layouts/Layout.astro';
+       <p class="text-olive-mid max-w-2xl mx-auto">Explore the 12 canonical branches of the Sadat lineage.</p>
+     </header>
+     <div id="branches-app" class="card p-6 min-h-[400px]">
+-      <p class="text-center text-olive-mid">Branches tree loads here...</p>
++      <TreeCanvas client:visible />
+     </div>
+   </div>
+-  <script>
+-    import('/src/components/TreeCanvas.tsx').then(m => m.default()).catch(console.error);
+-  </script>
+ </Layout>
+diff --git a/apps/web/src/pages/index.astro b/apps/web/src/pages/index.astro
+index 0ffc070..22a47f4 100644
+--- a/apps/web/src/pages/index.astro
++++ b/apps/web/src/pages/index.astro
+@@ -39,11 +39,15 @@ const { data: featuredPeople } = await supabase
+           "Verily, Allah intends only to remove all impurity from you, O People of the House (Ahl al-Bayt), and to purify you with a thorough purification."
+         </p>
+         <div class="relative max-w-2xl mx-auto mb-12" id="search">
+-          <label for="hero-search" class="sr-only">Search family archive by name</label>
+-          <input type="search" id="hero-search" placeholder="Enter name, nickname, or relation..." class="w-full pl-12 pr-36 py-4.5 text-base md:text-lg bg-white border-2 border-olive-soft rounded-xl shadow-soft focus:border-gold-400 focus:ring-4 focus:ring-gold-100 focus:ring-offset-2 focus:ring-offset-white transition-all placeholder:text-olive-mid" aria-label="Search family archive" />
+-          <svg class="absolute left-4 top-1/2 -translate-y-1/2 h-6 w-6 text-olive-mid pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+-          <button class="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2.5 bg-gold text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors focus:ring-2 focus:ring-gold-500 focus:ring-offset-2">Search</button>
+-          <button class="absolute right-36 top-1/2 -translate-y-1/2 text-sm text-olive-mid hover:text-olive-dark font-medium hidden sm:block">Reset</button>
++          <form id="hero-search-form" class="relative" role="search">
++            <label for="hero-search" class="sr-only">Search family archive by name</label>
++            <input type="search" id="hero-search" required maxlength="80" placeholder="Enter a name or person code…" class="w-full pl-12 pr-36 py-4.5 text-base md:text-lg bg-white border-2 border-olive-soft rounded-xl shadow-soft focus:border-gold-400 focus:ring-4 focus:ring-gold-100 focus:ring-offset-2 focus:ring-offset-white transition-all placeholder:text-olive-mid" aria-label="Search family archive" />
++            <svg class="absolute left-4 top-1/2 -translate-y-1/2 h-6 w-6 text-olive-mid pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
++            <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2.5 bg-gold text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors focus:ring-2 focus:ring-gold-500 focus:ring-offset-2">Search</button>
++            <button type="reset" class="absolute right-36 top-1/2 -translate-y-1/2 text-sm text-olive-mid hover:text-olive-dark font-medium hidden sm:block">Reset</button>
++          </form>
++          <p id="hero-search-status" class="mt-3 text-left text-sm text-olive-mid" role="status"></p>
++          <ul id="hero-search-results" class="mt-2 space-y-2 text-left"></ul>
+         </div>
+         <div class="flex flex-wrap items-center justify-center gap-3 text-sm">
+           <span class="text-olive-mid font-medium">Quick Explore:</span>
+@@ -220,6 +224,77 @@ const { data: featuredPeople } = await supabase
+ </Layout>
+ 
+ <script>
++  import { supabase } from "@lib/supabase";
++
++  const searchForm = document.querySelector<HTMLFormElement>("#hero-search-form");
++  const searchInput = document.querySelector<HTMLInputElement>("#hero-search");
++  const searchStatus = document.querySelector("#hero-search-status");
++  const searchResults = document.querySelector("#hero-search-results");
++
++  if (searchForm && searchInput && searchStatus && searchResults) {
++    let request: AbortController | undefined;
++
++    searchForm.addEventListener("submit", async (event) => {
++      event.preventDefault();
++      request?.abort();
++      const name = searchInput.value.trim();
++      searchResults.replaceChildren();
++      if (!name) {
++        searchStatus.textContent = "Enter a name or person code.";
++        return;
++      }
++
++      const current = new AbortController();
++      request = current;
++      searchStatus.textContent = "Searching the archive…";
++      const pattern = '%' + name.replaceAll('*', '%').replace(/[\\%_]/g, '\\$&') + '%';
++
++      try {
++        const matches = await Promise.all(
++          (["full_name", "full_name_ur", "person_code"] as const).map((column) =>
++            supabase.from("public_people_view")
++              .select("id, full_name, full_name_ur, person_code")
++              .ilike(column, pattern)
++              .order("id")
++              .limit(12)
++              .abortSignal(current.signal)
++          )
++        );
++        if (current.signal.aborted) return;
++        for (const match of matches) {
++          if (match.error) throw match.error;
++        }
++
++        const people = new Map(matches.flatMap(({ data }) => (data ?? []).map((person) => [person.id, person] as const)));
++        for (const person of [...people.values()].slice(0, 12)) {
++          const id = Number(person.id);
++          if (!Number.isSafeInteger(id) || id < 1) continue;
++
++          const item = document.createElement("li");
++          const link = document.createElement("a");
++          link.className = "block rounded-lg border border-olive-soft bg-white px-4 py-3 hover:border-gold";
++          link.href = `/person/${id}/`;
++          link.textContent = [person.full_name, person.full_name_ur, person.person_code]
++            .filter(Boolean).join(" · ");
++          link.dir = "auto";
++          item.append(link);
++          searchResults.append(item);
++        }
++
++        const count = searchResults.childElementCount;
++        searchStatus.textContent = count ? `${count} ${count === 1 ? "result" : "results"} shown.` : "No matching people found.";
++      } catch {
++        if (!current.signal.aborted) searchStatus.textContent = "Search is unavailable. Please try again.";
++      }
++    });
++
++    searchForm.addEventListener("reset", () => {
++      request?.abort();
++      searchStatus.textContent = "";
++      searchResults.replaceChildren();
++    });
++  }
++
+   const faqButtons = document.querySelectorAll<HTMLButtonElement>("#faq-list button[aria-controls]");
+ 
+   function setFaqExpanded(button: HTMLButtonElement, expanded: boolean) {
