@@ -1,0 +1,381 @@
+diff --git a/apps/web/src/components/PortalTiles.astro b/apps/web/src/components/PortalTiles.astro
+new file mode 100644
+index 0000000..f1f189e
+--- /dev/null
++++ b/apps/web/src/components/PortalTiles.astro
+@@ -0,0 +1,34 @@
++<nav class="portal-wrap portal-tiles" aria-label="Portal sections">
++  <a class="portal-tile" href="#search">
++    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#E3E8DF"/><path fill="#4A5446" d="M22 26h4v14h-4z"/><circle cx="24" cy="17" r="9" fill="#4A5446"/><circle cx="16" cy="23" r="6" fill="#687463"/><circle cx="32" cy="23" r="6" fill="#687463"/><circle cx="24" cy="14" r="3" fill="#C89D54"/></svg>
++    <span><strong>Shajra Archive</strong><small>Search the family records</small></span>
++  </a>
++  <a class="portal-tile" href="/certificate/">
++    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#F9F3EA"/><rect x="12" y="8" width="24" height="32" rx="3" fill="#4A5446"/><rect x="16" y="13" width="16" height="2.5" fill="#FAF8F4"/><rect x="16" y="19" width="16" height="2.5" fill="#FAF8F4"/><circle cx="24" cy="30" r="5" fill="#C89D54"/></svg>
++    <span><strong>Shajra Certificate PDF</strong><small>Lineage certificate and verification</small></span>
++  </a>
++  <a class="portal-tile" href="/submit/">
++    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#E3E8DF"/><rect x="11" y="10" width="20" height="28" rx="2" fill="#4A5446"/><path fill="#C89D54" d="M35 13l4 4-13 13-5 1 1-5 13-13z"/></svg>
++    <span><strong>Submit Record</strong><small>Send a record for verification</small></span>
++  </a>
++  <a class="portal-tile" href="/matrimony/">
++    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#F9F3EA"/><circle cx="19" cy="26" r="8" fill="none" stroke="#4A5446" stroke-width="3.5"/><circle cx="29" cy="26" r="8" fill="none" stroke="#C89D54" stroke-width="3.5"/><polygon points="29,12 32,16 26,16" fill="#C89D54"/></svg>
++    <span><strong>Sadat Matrimony</strong><small>Explore the matrimony portal</small></span>
++  </a>
++  <a class="portal-tile" href="/toolkit/">
++    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#E3E8DF"/><path fill="#4A5446" d="M24 10c-6 5-9 10-9 15h18c0-5-3-10-9-15zM13 27h22v11H13z"/><rect x="9" y="15" width="2.5" height="23" fill="#C89D54"/><rect x="36.5" y="15" width="2.5" height="23" fill="#C89D54"/></svg>
++    <span><strong>Shia Toolkit</strong><small>Duas, calendar and spiritual tools</small></span>
++  </a>
++  <a class="portal-tile" href="#archive-updates">
++    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#F9F3EA"/><rect x="10" y="11" width="28" height="26" rx="3" fill="#4A5446"/><rect x="14" y="15" width="20" height="5" fill="#C89D54"/><rect x="14" y="23" width="9" height="9" fill="#FAF8F4"/></svg>
++    <span><strong>Shia News &amp; Updates</strong><small>Archive announcements</small></span>
++  </a>
++  <a class="portal-tile" href="/admin/">
++    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#E3E8DF"/><path fill="#4A5446" d="M24 8l13 5v11c0 8-5.5 14-13 16-7.5-2-13-8-13-16V13l13-5z"/><path fill="#C89D54" d="M22 28l-5-5 2-2 3 3 7-7 2 2-9 9z"/></svg>
++    <span><strong>Admin Portals</strong><small>Administration dashboard</small></span>
++  </a>
++  <a class="portal-tile" href="/legal/">
++    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#F9F3EA"/><rect x="22.5" y="10" width="3" height="26" fill="#4A5446"/><rect x="13" y="14" width="22" height="2.5" fill="#C89D54"/><path fill="#4A5446" d="M11 24h8l-4-7-4 7zm18 0h8l-4-7-4 7z"/></svg>
++    <span><strong>Legal Governance</strong><small>Privacy policy and terms</small></span>
++  </a>
++</nav>
+diff --git a/apps/web/src/layouts/Layout.astro b/apps/web/src/layouts/Layout.astro
+index fb1a163..b337510 100644
+--- a/apps/web/src/layouts/Layout.astro
++++ b/apps/web/src/layouts/Layout.astro
+@@ -1,11 +1,19 @@
+ ---
++import "../styles/portal.css";
++
+ interface Props {
+   title: string;
+   description?: string;
+   canonical?: string;
+ }
+ const { title, description = 'Global canonical Sadat genealogy archive & Shia community portal.', canonical } = Astro.props;
+-const canonicalURL = canonical ? new URL(canonical, Astro.site).href : Astro.site?.href;
++const canonicalURL = Astro.site ? new URL(canonical ?? Astro.url.pathname, Astro.site).href : undefined;
++const links = [
++  ['Archive', '/'], ['Branches', '/branches/'], ['Quran', '/quran/'], ['Duas', '/duas/'],
++  ['Toolkit', '/toolkit/'], ['Certificate', '/certificate/'], ['Submit a record', '/submit/'],
++  ['Matrimony', '/matrimony/'], ['Admin', '/admin/'], ['Legal & Privacy', '/legal/'],
++];
++const pathname = Astro.url.pathname.replace(/\/?$/, '/');
+ ---
+ <!DOCTYPE html>
+ <html lang="en" dir="ltr">
+@@ -38,95 +46,39 @@ const canonicalURL = canonical ? new URL(canonical, Astro.site).href : Astro.sit
+     description: description,
+   })} />
+ </head>
+-<body class="font-sans bg-cream text-text-dark antialiased">
+-  <header class="bg-white/80 backdrop-blur-md border-b border-border-color sticky top-0 z-50">
+-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+-      <div class="flex h-16 items-center justify-between gap-4">
+-        <div class="flex items-center gap-3">
+-          <a href="/" class="flex items-center gap-3" aria-label="Sadat Lineage Home">
+-            <div class="w-10 h-10 rounded-lg bg-olive-primary flex items-center justify-center text-white font-arabic font-bold text-xl">سل</div>
+-            <span class="font-serif text-xl font-bold text-olive-dark hidden sm:block">SADAT LINEAGE</span>
+-          </a>
+-        </div>
+-        <div class="hidden md:flex items-center gap-1">
+-          <a href="/" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Archive</a>
+-          <a href="/quran" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Quran</a>
+-          <a href="/toolkit" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Toolkit</a>
+-          <a href="/certificate" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Certificate</a>
+-          <a href="/submit" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Submit</a>
+-          <a href="/matrimony" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Matrimony</a>
+-          <a href="/admin" class="px-3 py-2 rounded-md text-sm font-medium text-olive-dark hover:bg-olive-light transition">Admin</a>
+-          <a href="/auth" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-olive-primary hover:bg-olive-dark transition">Sign In</a>
+-        </div>
+-        <button class="md:hidden p-2 rounded-md text-olive-dark hover:bg-olive-light transition" aria-label="Menu" aria-expanded="false">
+-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+-        </button>
++<body class="portal-site">
++  <header class="portal-header">
++    <div class="portal-wrap portal-top-bar">
++      <a class="portal-brand" href="/" aria-label="Sadat Lineage home">
++        <span class="portal-crest" aria-hidden="true">سل</span>
++        <span>
++          <strong class="portal-brand-title">SADAT LINEAGE</strong>
++          <small class="portal-brand-subtitle">Global Sadat Genealogy Archive &amp; Shia Portal</small>
++        </span>
++      </a>
++      <div class="portal-actions">
++        <details class="portal-navigation">
++          <summary class="portal-button portal-button--quiet">Menu</summary>
++          <nav class="portal-nav-links" aria-label="Main navigation">
++            {links.map(([label, href]) => <a href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>)}
++          </nav>
++        </details>
++        <a class="portal-button portal-button--gold" href="/auth/">Sign In</a>
+       </div>
+-    </nav>
++    </div>
+   </header>
+   <main id="main-content" class="min-h-[calc(100vh-200px)]">
+     <slot />
+   </main>
+-  <footer class="bg-olive-dark text-cream/70 py-8">
+-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+-        <div>
+-          <h3 class="font-serif text-lg font-semibold text-white mb-3">SADAT LINEAGE</h3>
+-          <p class="text-sm leading-relaxed">Global canonical Sadat genealogy archive preserving Shia Sayyid heritage through verified records, Quranic resources, and community tools.</p>
+-        </div>
+-        <div>
+-          <h4 class="font-medium text-white mb-3">Quick Links</h4>
+-          <ul class="space-y-2 text-sm">
+-            <li><a href="/branches" class="hover:text-gold transition">Branches</a></li>
+-            <li><a href="/quran" class="hover:text-gold transition">Quran Reader</a></li>
+-            <li><a href="/certificate" class="hover:text-gold transition">Certificates</a></li>
+-            <li><a href="/matrimony" class="hover:text-gold transition">Matrimony</a></li>
+-          </ul>
+-        </div>
+-        <div>
+-          <h4 class="font-medium text-white mb-3">Resources</h4>
+-          <ul class="space-y-2 text-sm">
+-            <li><a href="/toolkit" class="hover:text-gold transition">Shia Toolkit</a></li>
+-            <li><a href="/duas" class="hover:text-gold transition">Duas & Ziyarat</a></li>
+-            <li><a href="/submit" class="hover:text-gold transition">Submit Record</a></li>
+-            <li><a href="/legal" class="hover:text-gold transition">Legal & Privacy</a></li>
+-          </ul>
+-        </div>
+-        <div>
+-          <h4 class="font-medium text-white mb-3">Connect</h4>
+-          <ul class="space-y-2 text-sm">
+-            <li><a href="mailto:info@sadatlineage.in" class="hover:text-gold transition">info@sadatlineage.in</a></li>
+-            <li><a href="https://github.com/sadatlineage" target="_blank" rel="noopener" class="hover:text-gold transition">GitHub</a></li>
+-          </ul>
+-        </div>
+-      </div>
+-      <div class="mt-8 pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+-        <p>© {new Date().getFullYear()} Sadat Lineage. All rights reserved.</p>
+-        <p class="font-arabic text-gold">وَٱللَّهُ غَالِبٌ عَلَىٰ أَمْرِهِ</p>
+-      </div>
++  <footer class="portal-footer">
++    <div class="portal-wrap portal-footer-inner">
++      <p><strong>SADAT LINEAGE ARCHIVE</strong> · © {new Date().getFullYear()}</p>
++      <nav class="portal-footer-links" aria-label="Footer links">
++        <a href="/legal/#privacy">Privacy</a>
++        <a href="/legal/#terms">Terms</a>
++        <a href="/legal/#contact">Contact</a>
++      </nav>
+     </div>
+   </footer>
+-  <script is:inline>
+-    const menuBtn = document.querySelector('header button[aria-label="Menu"]');
+-    const navLinks = document.querySelector('header .hidden.md\\:flex');
+-    if (menuBtn && navLinks) {
+-      menuBtn.addEventListener('click', () => {
+-        const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+-        menuBtn.setAttribute('aria-expanded', String(!expanded));
+-        navLinks.classList.toggle('hidden');
+-        navLinks.classList.toggle('flex');
+-        navLinks.classList.toggle('flex-col');
+-        navLinks.classList.toggle('absolute');
+-        navLinks.classList.toggle('top-16');
+-        navLinks.classList.toggle('left-0');
+-        navLinks.classList.toggle('right-0');
+-        navLinks.classList.toggle('bg-white');
+-        navLinks.classList.toggle('p-4');
+-        navLinks.classList.toggle('border-b');
+-        navLinks.classList.toggle('border-border-color');
+-        navLinks.classList.toggle('shadow-card');
+-      });
+-    }
+-  </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/apps/web/src/pages/index.astro b/apps/web/src/pages/index.astro
+index 22a47f4..9799ab0 100644
+--- a/apps/web/src/pages/index.astro
++++ b/apps/web/src/pages/index.astro
+@@ -1,5 +1,6 @@
+ ---
+ import Layout from "../layouts/Layout.astro";
++import PortalTiles from "@components/PortalTiles.astro";
+ import TasbeehCounter from "@components/TasbeehCounter.tsx";
+ import TreeCanvas from "@components/TreeCanvas.tsx";
+ import CertificateVerify from "@components/CertificateVerify.tsx";
+@@ -22,6 +23,34 @@ const { data: featuredPeople } = await supabase
+   title="Shajjra — Shajra-e-Nasab | Sadat Lineage" 
+   description="Living Syed Family Tree & Shajra Shareef Archive preserving 45 generations back to Hazrat Imam Ali (ع). Search lineage, generate certificates, explore interactive trees."
+ >
++  <section class="portal-wrap portal-hero" aria-labelledby="portal-title">
++    <div class="portal-hero-card">
++      <h1 id="portal-title">Preserving Generations of <em>Sadat Lineage</em> &amp; Heritage</h1>
++      <p>Explore the Sadat genealogy archive, trace family connections, request a lineage certificate, and access the Shia toolkit.</p>
++      <div class="portal-hero-actions">
++        <a class="portal-button portal-button--gold" href="#search">Search the Shajra</a>
++        <a class="portal-button portal-button--olive" href="/toolkit/">Open Shia Toolkit</a>
++      </div>
++    </div>
++  </section>
++
++  <PortalTiles />
++
++  <section class="portal-wrap portal-section" id="search" aria-labelledby="portal-search-title">
++    <div class="portal-panel">
++      <h2 id="portal-search-title">Global Sadat Shajra Search Engine</h2>
++      <p class="portal-search-note">Search public family records by English or Urdu name, or by person code.</p>
++      <form id="hero-search-form" class="portal-search-form" role="search">
++        <label for="hero-search" class="sr-only">Search the family archive</label>
++        <input type="search" id="hero-search" required maxlength="80" placeholder="Enter a name or person code…" />
++        <button type="submit" class="portal-button portal-button--olive">Search Shajra</button>
++        <button type="reset" class="portal-button portal-button--quiet">Reset</button>
++      </form>
++      <p id="hero-search-status" class="portal-search-status" role="status"></p>
++      <ul id="hero-search-results" class="portal-search-results"></ul>
++    </div>
++  </section>
++
+   <section class="relative py-16 md:py-28 lg:py-36 overflow-hidden">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+       <div class="text-center max-w-4xl mx-auto space-y-4">
+@@ -38,17 +67,6 @@ const { data: featuredPeople } = await supabase
+         <p class="text-sm text-olive-mid max-w-2xl mx-auto leading-relaxed italic">
+           "Verily, Allah intends only to remove all impurity from you, O People of the House (Ahl al-Bayt), and to purify you with a thorough purification."
+         </p>
+-        <div class="relative max-w-2xl mx-auto mb-12" id="search">
+-          <form id="hero-search-form" class="relative" role="search">
+-            <label for="hero-search" class="sr-only">Search family archive by name</label>
+-            <input type="search" id="hero-search" required maxlength="80" placeholder="Enter a name or person code…" class="w-full pl-12 pr-36 py-4.5 text-base md:text-lg bg-white border-2 border-olive-soft rounded-xl shadow-soft focus:border-gold-400 focus:ring-4 focus:ring-gold-100 focus:ring-offset-2 focus:ring-offset-white transition-all placeholder:text-olive-mid" aria-label="Search family archive" />
+-            <svg class="absolute left-4 top-1/2 -translate-y-1/2 h-6 w-6 text-olive-mid pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+-            <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2.5 bg-gold text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors focus:ring-2 focus:ring-gold-500 focus:ring-offset-2">Search</button>
+-            <button type="reset" class="absolute right-36 top-1/2 -translate-y-1/2 text-sm text-olive-mid hover:text-olive-dark font-medium hidden sm:block">Reset</button>
+-          </form>
+-          <p id="hero-search-status" class="mt-3 text-left text-sm text-olive-mid" role="status"></p>
+-          <ul id="hero-search-results" class="mt-2 space-y-2 text-left"></ul>
+-        </div>
+         <div class="flex flex-wrap items-center justify-center gap-3 text-sm">
+           <span class="text-olive-mid font-medium">Quick Explore:</span>
+           <a href="#tasbeeh" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📿</span> Tasbeeh Counter</a>
+@@ -206,6 +224,14 @@ const { data: featuredPeople } = await supabase
+     </div>
+   </section>
+ 
++  <section class="portal-wrap portal-section portal-updates" id="archive-updates" aria-labelledby="portal-updates-title">
++    <div class="portal-panel">
++      <h2 id="portal-updates-title">Archive Updates</h2>
++      <p>The archive now supports search by English or Urdu name and person code.</p>
++      <a class="text-olive-dark underline" href="/branches/">Explore the interactive family tree</a>
++    </div>
++  </section>
++
+   <section id="faq" class="py-16 md:py-24 bg-cream/50 border-y border-olive-soft">
+     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+       <header class="text-center mb-12"><h2 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-4">Frequently Asked Questions</h2><p class="text-olive-mid">Understanding the Shajjra Archive — Common questions regarding genealogical methodology, ancestral records, and archival custody.</p></header>
+diff --git a/apps/web/src/pages/legal.astro b/apps/web/src/pages/legal.astro
+index d787774..18bbd6e 100644
+--- a/apps/web/src/pages/legal.astro
++++ b/apps/web/src/pages/legal.astro
+@@ -5,7 +5,7 @@ import Layout from '../layouts/Layout.astro';
+ <Layout title="Legal & Privacy — Sadat Lineage">
+   <div class="max-w-3xl mx-auto px-4 py-12">
+     <h1 class="font-serif text-4xl font-bold text-olive-dark mb-8">Legal & Privacy</h1>
+-    <section class="mb-12">
++    <section id="privacy" class="mb-12 scroll-mt-24">
+       <h2 class="font-serif text-2xl font-semibold text-olive-dark mb-4">Privacy Policy</h2>
+       <p class="text-olive-mid mb-4">Your privacy is important. We collect only necessary data for lineage verification.</p>
+       <ul class="list-disc list-inside space-y-2 text-olive-mid">
+@@ -15,7 +15,7 @@ import Layout from '../layouts/Layout.astro';
+         <li>Right to deletion: contact info@sadatlineage.in</li>
+       </ul>
+     </section>
+-    <section class="mb-12">
++    <section id="terms" class="mb-12 scroll-mt-24">
+       <h2 class="font-serif text-2xl font-semibold text-olive-dark mb-4">Terms of Service</h2>
+       <p class="text-olive-mid mb-4">By using Sadat Lineage, you agree to:</p>
+       <ul class="list-disc list-inside space-y-2 text-olive-mid">
+@@ -25,7 +25,7 @@ import Layout from '../layouts/Layout.astro';
+         <li>Admin decisions on verification are final</li>
+       </ul>
+     </section>
+-    <section>
++    <section id="contact" class="scroll-mt-24">
+       <h2 class="font-serif text-2xl font-semibold text-olive-dark mb-4">Contact</h2>
+       <p class="text-olive-mid">Questions? Email <a href="mailto:legal@sadatlineage.in" class="text-gold hover:underline">legal@sadatlineage.in</a></p>
+     </section>
+diff --git a/apps/web/src/styles/portal.css b/apps/web/src/styles/portal.css
+new file mode 100644
+index 0000000..ce67897
+--- /dev/null
++++ b/apps/web/src/styles/portal.css
+@@ -0,0 +1,75 @@
++:root {
++  --portal-cream: #f5f2eb;
++  --portal-paper: #faf8f4;
++  --portal-white: #fff;
++  --portal-olive: #4a5446;
++  --portal-dark: #2f362c;
++  --portal-muted: #596455;
++  --portal-gold: #c89d54;
++  --portal-border: #e2ddd3;
++  --portal-shadow: 0 8px 24px rgb(47 54 44 / 5%);
++  --portal-shadow-raised: 0 12px 32px rgb(47 54 44 / 8%);
++  --portal-serif: "Playfair Display", Georgia, serif;
++  --portal-sans: "Plus Jakarta Sans", system-ui, sans-serif;
++}
++body.portal-site { background: var(--portal-cream); color: #1e231c; font-family: var(--portal-sans); margin: 0; min-height: 100vh; }
++.portal-wrap { width: min(100%, 80rem); margin-inline: auto; padding-inline: clamp(1rem, 3vw, 1.25rem); }
++.portal-header { position: sticky; top: 0; z-index: 40; background: rgb(255 255 255 / 92%); backdrop-filter: blur(14px); border-bottom: 1px solid var(--portal-border); }
++.portal-top-bar { display: flex; align-items: center; justify-content: space-between; gap: .9rem; padding-block: .9rem; }
++.portal-brand { display: flex; align-items: center; gap: .85rem; color: var(--portal-dark); min-width: 0; }
++.portal-crest { display: grid; place-items: center; flex: 0 0 2.75rem; height: 2.75rem; border-radius: .75rem; background: var(--portal-olive); color: white; font: 700 1.45rem "Amiri", serif; }
++.portal-brand-title { display: block; font: 700 clamp(.88rem, 2vw, 1.25rem) var(--portal-serif); letter-spacing: .04em; }
++.portal-brand-subtitle { display: block; color: var(--portal-muted); font-size: .72rem; line-height: 1.45; margin-top: .15rem; }
++.portal-actions { display: flex; flex-shrink: 0; align-items: center; gap: .55rem; }
++.portal-button { display: inline-flex; justify-content: center; align-items: center; border: 1px solid transparent; border-radius: .62rem; padding: .6rem .95rem; font: 700 .85rem var(--portal-sans); white-space: nowrap; }
++.portal-button--gold { background: var(--portal-gold); color: #231c10; }
++.portal-button--gold:hover { background: #dbb571; }
++.portal-button--olive { background: var(--portal-olive); color: white; border-color: rgb(255 255 255 / 28%); }
++.portal-button--olive:hover { background: var(--portal-dark); }
++.portal-button--quiet { cursor: pointer; background: #f0f4ed; color: var(--portal-dark); border-color: var(--portal-border); }
++.portal-navigation { position: relative; }
++.portal-navigation summary { list-style: none; }
++.portal-navigation summary::-webkit-details-marker { display: none; }
++.portal-nav-links { position: absolute; inset-inline-end: 0; top: calc(100% + .6rem); width: min(15rem, 78vw); display: grid; background: var(--portal-white); border: 1px solid var(--portal-border); border-radius: .85rem; padding: .4rem; box-shadow: var(--portal-shadow-raised); }
++.portal-nav-links a { color: var(--portal-dark); border-radius: .55rem; padding: .45rem .7rem; font-size: .88rem; }
++.portal-nav-links a:hover, .portal-nav-links [aria-current="page"] { background: #f0f4ed; }
++.portal-hero { margin-top: 1.5rem; }
++.portal-hero-card { display: grid; gap: .8rem; background: linear-gradient(135deg, var(--portal-olive), var(--portal-dark)); color: white; border-radius: 1.5rem; padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1.15rem, 4vw, 2.25rem); box-shadow: var(--portal-shadow-raised); }
++.portal-hero h1 { font: 600 clamp(1.75rem, 4vw, 2.25rem)/1.25 var(--portal-serif); margin: 0; }
++.portal-hero h1 em { color: #e1bb79; }
++.portal-hero p { max-width: 66ch; color: #e3e8df; margin: 0; line-height: 1.6; }
++.portal-hero-actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: .65rem; }
++.portal-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem; margin-top: 1.25rem; }
++.portal-tile { display: flex; align-items: center; gap: 1rem; padding: 1.05rem; border: 1px solid var(--portal-border); border-radius: .875rem; background: var(--portal-white); box-shadow: var(--portal-shadow); color: var(--portal-dark); }
++.portal-tile:first-child { border-inline-start: .25rem solid var(--portal-gold); background: var(--portal-paper); }
++.portal-tile:hover { border-color: var(--portal-olive); box-shadow: var(--portal-shadow-raised); }
++.portal-tile svg { width: 2.75rem; height: 2.75rem; flex: none; }
++.portal-tile strong, .portal-tile small { display: block; }
++.portal-tile strong { font-size: .92rem; }
++.portal-tile small { color: var(--portal-muted); font-size: .76rem; margin-top: .15rem; }
++.portal-panel, .portal-site .card { background: var(--portal-white); border: 1px solid var(--portal-border); border-radius: 1.25rem; box-shadow: var(--portal-shadow); }
++.portal-section { margin-top: 1.5rem; scroll-margin-top: 6rem; }
++.portal-panel { padding: clamp(1rem, 3vw, 1.85rem); }
++.portal-panel h2 { color: var(--portal-dark); font: 600 1.45rem var(--portal-serif); border-bottom: 1px solid var(--portal-border); margin: 0 0 .9rem; padding-bottom: .65rem; }
++.portal-search-note { margin: 0 0 1rem; color: var(--portal-muted); font-size: .9rem; }
++.portal-search-form { display: flex; align-items: center; gap: .7rem; }
++.portal-search-form input { flex: 1; min-width: 0; border: 1px solid var(--portal-border); border-radius: .62rem; padding: .65rem .9rem; background: var(--portal-paper); color: var(--portal-dark); }
++.portal-search-status { margin-top: .7rem; color: var(--portal-muted); font-size: .88rem; }
++.portal-search-status:empty, .portal-search-results:empty { display: none; }
++.portal-search-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .55rem; margin-top: .85rem; list-style: none; padding: 0; }
++.portal-updates { margin-bottom: 1.5rem; }
++.portal-updates p { color: var(--portal-muted); margin: 0 0 .45rem; }
++.portal-footer { margin-top: 1.5rem; background: var(--portal-dark); color: #d5dcd1; }
++.portal-footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 2rem; font-size: .85rem; }
++.portal-footer strong { color: #e1bb79; }
++.portal-footer-links { display: flex; flex-wrap: wrap; gap: .9rem; }
++.portal-footer a:hover { color: #e1bb79; text-decoration: underline; }
++.portal-site :focus-visible { outline: 2px solid #996820; outline-offset: 3px; }
++@media (max-width: 38rem) {
++  .portal-top-bar { gap: .5rem; }
++  .portal-brand { gap: .45rem; }
++  .portal-brand-subtitle { display: none; }
++  .portal-button { padding-inline: .65rem; }
++  .portal-search-form { flex-wrap: wrap; }
++  .portal-search-form input { flex: 1 0 100%; }
++}
