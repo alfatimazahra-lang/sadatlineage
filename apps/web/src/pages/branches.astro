@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import TreeCanvas from '@components/TreeCanvas.tsx';
 ---
 
 <Layout title="Branches — Sadat Lineage">
@@ -9,10 +10,7 @@ import Layout from '../layouts/Layout.astro';
       <p class="text-olive-mid max-w-2xl mx-auto">Explore the 12 canonical branches of the Sadat lineage.</p>
     </header>
     <div id="branches-app" class="card p-6 min-h-[400px]">
-      <p class="text-center text-olive-mid">Branches tree loads here...</p>
+      <TreeCanvas client:visible />
     </div>
   </div>
-  <script>
-    import('/src/components/TreeCanvas.tsx').then(m => m.default()).catch(console.error);
-  </script>
 </Layout>

@@ -22,6 +22,18 @@ interface Node extends Person {
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
+const layout = (node: Node, x: number, y: number, spacing: number) => {
+  node.x = x;
+  node.y = y;
+  if (node.children.length > 0) {
+    const childSpacing = spacing / Math.max(node.children.length, 1);
+    const startX = x - (node.children.length - 1) * childSpacing / 2;
+    node.children.forEach((child, i) => {
+      layout(child, startX + i * childSpacing, y + 140, spacing * 0.85);
+    });
+  }
+};
+
 export default function TreeCanvas() {
   const [tree, setTree] = useState<Node | null>(null);
   const [loading, setLoading] = useState(true);
@@ -92,31 +104,16 @@ export default function TreeCanvas() {
 
       roots.sort((a, b) => (a.global_generation || 0) - (b.global_generation || 0));
 
-      setTree(roots[0] || null);
+      const root = roots[0];
+      if (!root) throw new Error('No root ancestor was found.');
+      layout(root, 0, 0, 500);
+      setTree(root);
     } catch (err: any) {
       setError(err.message || 'ट्री लोड करने में त्रुटि');
     } finally {
       setLoading(false);
     }
   };
-
-  const layout = (node: Node, x: number, y: number, spacing: number) => {
-    node.x = x;
-    node.y = y;
-    if (node.children.length > 0) {
-      const childSpacing = spacing / Math.max(node.children.length, 1);
-      const startX = x - (node.children.length - 1) * childSpacing / 2;
-      node.children.forEach((child, i) => {
-        layout(child, startX + i * childSpacing, y + 140, spacing * 0.85);
-      });
-    }
-  };
-
-  useEffect(() => {
-    if (tree) {
-      layout(tree, 0, 0, 500);
-    }
-  }, [tree]);
 
   const collectLinks = (node: Node, acc: { from: Node; to: Node }[] = []): { from: Node; to: Node }[] => {
     node.children.forEach(child => {
@@ -181,6 +178,7 @@ export default function TreeCanvas() {
       {tree && (
         <svg
           ref={svgRef}
+          viewBox="-400 -65 800 600"
           className="w-full h-[600px]"
           style={{
             transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
