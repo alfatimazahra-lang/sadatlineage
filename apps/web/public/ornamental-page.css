@@ -1,0 +1,100 @@
+.ornamental-page {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  width: min(100%, 36rem);
+  min-inline-size: 0;
+  aspect-ratio: 1083 / 1498;
+  margin-inline: auto;
+  padding: 22% 22%;
+  padding-inline: 22cqi;
+  padding-block: 22cqi;
+  background: #fff;
+  color: #222820;
+  text-align: center;
+}
+
+.ornamental-page-frame {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.ornamental-page-shell {
+  width: min(100%, 36rem);
+  min-width: 0;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.ornamental-quran-text {
+  font-family: var(--font-arabic, "Noto Naskh Arabic", serif);
+  font-size: clamp(1.05rem, 4.6cqi, 1.65rem);
+  line-height: 2.15;
+}
+
+.ornamental-certificate {
+  gap: .4rem;
+  overflow-wrap: anywhere;
+}
+
+.ornamental-certificate h2,
+.ornamental-certificate h3,
+.ornamental-certificate p {
+  margin: 0;
+}
+
+.ornamental-certificate h2 { font-size: clamp(.95rem, 4.5cqi, 1.5rem); }
+.ornamental-certificate h3 { font-size: clamp(.9rem, 3.9cqi, 1.25rem); }
+.ornamental-certificate p { font-size: clamp(.75rem, 2.8cqi, .95rem); }
+
+.ornamental-certificate #qrcode {
+  width: min(100%, 6.25rem);
+}
+.ornamental-certificate #qrcode img,
+.ornamental-certificate #qrcode canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  body.print-lineage-certificate { margin: 0 !important; background: #fff !important; }
+  body.print-lineage-certificate > :not(main),
+  body.print-lineage-certificate main > :not(#certificateTab),
+  body.print-lineage-certificate #certificateTab .card > :not(.grid-2),
+  body.print-lineage-certificate #certificateTab .grid-2 > :not(.ornamental-page-shell) {
+    display: none !important;
+  }
+  body.print-lineage-certificate main,
+  body.print-lineage-certificate #certificateTab,
+  body.print-lineage-certificate #certificateTab .card,
+  body.print-lineage-certificate #certificateTab .grid-2,
+  body.print-lineage-certificate #certificateTab .ornamental-page-shell {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0;
+    box-shadow: none;
+    animation: none;
+    background: #fff;
+  }
+  body.print-lineage-certificate #certificatePrintArea {
+    width: 185mm !important;
+    max-width: 100% !important;
+    min-height: 256mm;
+    padding: 41mm !important;
+    margin-inline: auto !important;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
