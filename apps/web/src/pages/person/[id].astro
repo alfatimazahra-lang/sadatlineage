@@ -68,7 +68,7 @@ const person = await getPerson(Number(id));
         </div>
         
         {/* बायोग्राफी सेक्शन */}
-        {person.biography || person.book_text_english || person."Education" || person."Address" ? (
+        {person.biography || person.book_text_english || person.Education || person.Address ? (
           <div class="mt-8 pt-6 border-t border-olive-200">
             <h3 class="text-lg font-bold text-olive-dark mb-3">Biography</h3>
             {person.book_text_english && (
@@ -77,11 +77,11 @@ const person = await getPerson(Number(id));
             {person.biography && !person.book_text_english && (
               <p class="mb-2 text-sm text-olive-mid">{person.biography}</p>
             )}
-            {person."Education" && (
-              <p class="mb-1 text-sm"><strong class="text-olive-mid">Education:</strong> {person."Education"}</p>
+            {person.Education && (
+              <p class="mb-1 text-sm"><strong class="text-olive-mid">Education:</strong> {person.Education}</p>
             )}
-            {person."Address" && (
-              <p class="mb-1 text-sm"><strong class="text-olive-mid">Address:</strong> {person."Address"}</p>
+            {person.Address && (
+              <p class="mb-1 text-sm"><strong class="text-olive-mid">Address:</strong> {person.Address}</p>
             )}
           </div>
         ) : (
