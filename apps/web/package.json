@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node -e \"require('node:fs').copyFileSync('public/index.html', 'dist/index.html')\"",
     "preview": "astro preview",
     "astro": "astro"
   },
