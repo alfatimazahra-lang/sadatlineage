@@ -508,36 +508,71 @@ function renderPersonCards(list) {
   }).join("");
 }
 
+let lineageToken = 0;
+
 async function viewFullLineage(idx) {
   const p = cachedPeople[idx];
   if (!p) return;
   selectedPersonRecord = p;
+  const token = ++lineageToken; // a newer click cancels an older ancestor walk
   document.getElementById("lineageViewerCard").style.display = "block";
   document.getElementById("selectedPersonTitle").textContent = p.full_name;
+  const src = [p.source_book, p.source_page ? "(" + p.source_page + ")" : ""].filter(Boolean).join(" ");
   document.getElementById("selectedPersonMeta").innerHTML =
-    "<strong>Branch:</strong> " + escapeHtml(p.branch_name || "") +
-    " | <strong>Source Reference:</strong> " + escapeHtml(p.source_book || "") + " (" + escapeHtml(p.source_page || "") + ")";
+    "<strong>Branch:</strong> " + escapeHtml(p.branch_name || "—") +
+    (src ? " | <strong>Source Reference:</strong> " + escapeHtml(src) : "");
 
   let bio = "";
   if (p.book_text_english) bio += '<div class="bio-box-en">' + escapeHtml(p.book_text_english) + '</div>';
   if (p.book_text_urdu) bio += '<div class="bio-box-ur">' + escapeHtml(p.book_text_urdu) + '</div>';
   document.getElementById("selectedPersonBio").innerHTML = bio;
 
+  const box = document.getElementById("lineageChainContainer");
+  const renderChain = (chain, note) => {
+    box.innerHTML = chain.map(n =>
+      `<div class="tree-node"><strong>Gen #${escapeHtml(n.global_generation || "")}:</strong> ${escapeHtml(n.full_name)}</div>`
+    ).join("") + (note ? `<div class="tree-node" style="opacity:.7;font-style:italic;">${escapeHtml(note)}</div>` : "");
+  };
+
   let chain = [p];
+  renderChain(chain, Number.isSafeInteger(p.father_id) ? "Loading ancestors…" : "");
+  document.getElementById("lineageViewerCard").scrollIntoView({ behavior: "smooth" });
+
+  // 1) Use lineage_path when the view provides it.
   try {
     if (p.lineage_path) {
-      const ids = String(p.lineage_path).split("/").filter(Boolean);
-      const anc = await sbFetch("public_people_view?id=in.(" + ids.join(",") + ")&select=id,person_code,full_name,global_generation");
-      const map = {}; anc.forEach(a => map[String(a.id)] = a);
-      const ord = ids.map(id => map[String(id)]).filter(Boolean);
-      if (ord.length) chain = ord.reverse();
+      const ids = String(p.lineage_path).split("/").filter(s => /^\d+$/.test(s));
+      if (ids.length) {
+        const anc = await sbFetch("public_people_view?id=in.(" + ids.join(",") + ")&select=id,person_code,full_name,global_generation");
+        const map = {}; anc.forEach(a => map[String(a.id)] = a);
+        const ord = ids.map(id => map[String(id)]).filter(Boolean);
+        if (ord.length > 1) chain = ord.reverse();
+      }
     }
-  } catch (e) {}
+  } catch (e) { console.warn("lineage_path lookup failed:", e); }
+  if (token !== lineageToken) return;
 
-  document.getElementById("lineageChainContainer").innerHTML = chain.map(n =>
-    `<div class="tree-node"><strong>Gen #${escapeHtml(n.global_generation || "")}:</strong> ${escapeHtml(n.full_name)}</div>`
-  ).join("");
-  document.getElementById("lineageViewerCard").scrollIntoView({ behavior: "smooth" });
+  // 2) Otherwise climb father_id one generation at a time (the table stores father_id).
+  if (chain.length === 1) {
+    const seen = new Set([p.id]);
+    let next = p.father_id, note = "";
+    for (let i = 0; i < 150 && Number.isSafeInteger(next) && !seen.has(next); i++) {
+      let rows;
+      try {
+        rows = await sbFetch("public_people_view?select=id,person_code,full_name,global_generation,father_id&id=eq." + next);
+      } catch (e) { console.warn("Ancestor lookup failed:", e); note = "Could not load all ancestors."; break; }
+      if (token !== lineageToken) return;
+      const a = rows && rows[0];
+      if (!a) { note = "Further ancestors are not in the verified archive yet."; break; }
+      seen.add(a.id);
+      chain.push(a);
+      next = a.father_id;
+      renderChain(chain, Number.isSafeInteger(next) ? "Loading ancestors…" : "");
+    }
+    renderChain(chain, note);
+    return;
+  }
+  renderChain(chain, "");
 }
 
 function transferToCertificate() {
