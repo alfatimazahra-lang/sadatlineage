@@ -438,9 +438,17 @@ async function attachFatherNames(list) {
   const ids = [...new Set(list.filter(p => !p.father_name && Number.isSafeInteger(p.father_id)).map(p => p.father_id))];
   if (!ids.length) return list;
   try {
-    const fathers = await sbFetch("public_people_view?select=id,full_name&id=in.(" + ids.join(",") + ")");
-    const byId = new Map((fathers || []).map(f => [f.id, f.full_name]));
-    list.forEach(p => { if (!p.father_name && byId.has(p.father_id)) p.father_name = byId.get(p.father_id); });
+    const fathers = await sbFetch("public_people_view?select=id,full_name,global_generation&id=in.(" + ids.join(",") + ")");
+    const byId = new Map((fathers || []).map(f => [f.id, f]));
+    // Many father_id values in the database do not point at the real father, and some
+    // happen to match an unrelated person. Only trust a link when the father is exactly
+    // one generation above the child; otherwise show nothing rather than a wrong name.
+    list.forEach(p => {
+      const f = byId.get(p.father_id);
+      if (!p.father_name && f && Number.isInteger(f.global_generation) && f.global_generation === p.global_generation - 1) {
+        p.father_name = f.full_name;
+      }
+    });
   } catch (e) {
     console.warn("Father lookup failed:", e);
   }
@@ -565,6 +573,11 @@ async function viewFullLineage(idx) {
       if (token !== lineageToken) return;
       const a = rows && rows[0];
       if (!a) { note = "Further ancestors are not in the verified archive yet."; break; }
+      const prev = chain[chain.length - 1];
+      if (!Number.isInteger(prev.global_generation) || a.global_generation !== prev.global_generation - 1) {
+        note = "The father link recorded in the database looks inconsistent, so the chain stops here.";
+        break;
+      }
       seen.add(a.id);
       chain.push(a);
       next = a.father_id;
