@@ -401,13 +401,13 @@
   </div>
 </footer>
 
-<!-- AI Chatbot Widget (Free - Gemini via Netlify Function) -->
+<!-- Sadat site assistant -->
 <div id="aiChatBtn" style="position:fixed;bottom:20px;right:20px;z-index:9999;background:var(--olive-primary);color:#fff;border:none;border-radius:50%;width:56px;height:56px;font-size:1.5rem;cursor:pointer;box-shadow:var(--shadow-card);" onclick="toggleAIChat()">🤖</div>
 <div id="aiChatBox" style="display:none;position:fixed;bottom:86px;right:20px;z-index:9999;width:320px;max-height:420px;background:#fff;border:1px solid var(--border-color);border-radius:14px;box-shadow:var(--shadow-card);overflow:hidden;flex-direction:column;">
   <div style="background:var(--olive-primary);color:#fff;padding:10px 14px;font-weight:600;">Sadat AI Assistant (Free)</div>
-  <div id="aiMessages" style="flex:1;padding:10px;height:300px;overflow-y:auto;font-size:0.85rem;"></div>
+  <div id="aiMessages" role="log" aria-label="Chat messages" style="flex:1;padding:10px;height:300px;overflow-y:auto;font-size:0.85rem;"></div>
   <div style="display:flex;border-top:1px solid var(--border-color);">
-    <input id="aiInput" placeholder="Ask about lineage..." style="flex:1;border:none;padding:10px;font-size:0.85rem;outline:none;" onkeydown="if(event.key==='Enter')sendAI()" />
+    <input id="aiInput" aria-label="Ask the Sadat assistant" maxlength="400" placeholder="Ask about Sadat Lineage..." style="flex:1;border:none;padding:10px;font-size:0.85rem;outline:none;" onkeydown="if(event.key==='Enter')sendAI()" />
     <button onclick="sendAI()" style="background:var(--gold-accent);color:#fff;border:none;padding:0 14px;cursor:pointer;">Send</button>
   </div>
 </div>
@@ -680,8 +680,8 @@ function openSiatModule(mod) {
   stopQiblaCompass();
   const modules = {
     quran: { t: "Al Quran — Surah Al-Fatiha", b: '<div class="ornamental-page-shell"><div class="ornamental-page"><img class="ornamental-page-frame" src="/ornamental-frame.webp" alt="" width="1083" height="1498" fetchpriority="high" /><div class="ornamental-quran-text" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴾١﴿ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴾٢﴿ الرَّحْمَٰنِ الرَّحِيمِ ﴾٣﴿ مَالِكِ يَوْمِ الدِّينِ ﴾٤﴿ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴾٥﴿ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴾٦﴿ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴾٧﴿</div></div><p style="text-align:center;margin-top:1rem;"><a class="btn-gold" href="/quran/">Open Quran Reader</a></p></div>' },
-    duas: { t: "Duas Directory", b: '<div dir="rtl" style="font-family:var(--font-arabic); font-size:1.25rem; background:#fffdf7; padding:1rem; border-radius:8px;">اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ... (Dua Kumayl)</div>' },
-    ziaraah: { t: "Ziyarat Directory", b: '<div dir="rtl" style="font-family:var(--font-arabic); font-size:1.25rem; background:#fffdf7; padding:1rem; border-radius:8px;">السَّلَامُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ (Ziyarat Ashura)</div>' },
+    duas: { t: "Duas Directory", b: '<p><a href="/ziyarat.html#dua-library">Browse Duas and Ziyarat</a></p><div dir="rtl" style="font-family:var(--font-arabic); font-size:1.25rem; background:#fffdf7; padding:1rem; border-radius:8px;">اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ... (Dua Kumayl)</div>' },
+    ziaraah: { t: "Ziyarat Directory", b: '<p><a href="/ziyarat.html#visit">Holy Places and Shrines</a></p><ul style="padding-inline-start:1.3rem;line-height:2;"><li><a href="/ziyarat.html#warith">Ziarat Warith</a></li><li><a href="/ziyarat.html#ashura">Ziarat Ashura</a></li><li><a href="/ziyarat.html#aleyasin">Ziarat Aleyasin</a></li><li><a href="/ziyarat.html#ameenullah">Ziarat Ameenullah</a></li><li><a href="/ziyarat.html#jamia-kabira">Ziarat Jamia Kabira</a></li><li><a href="/ziyarat.html#aimmat-ul-momineen">Ziarat Aimmat ul Momineen</a></li></ul>' },
     salah: { t: "Digital Tasbeeh-e-Zahra (s.a.)", b: '<div style="text-align:center;"><div id="tasbeehPhase" style="font-weight:700; color:var(--olive-dark);">34 × Allahu Akbar</div><div class="tasbeeh-circle" onclick="incrementTasbeeh()"><div class="tasbeeh-count" id="tasbeehCounter">0</div><small style="color:#D5DCD1;">TAP</small></div><button class="btn-emerald" onclick="resetTasbeeh()">Reset Counter</button></div>' },
     qibla: { t: "GPS Qibla Finder", b: `
       <div id="qiblaResult" class="qibla-result">
@@ -852,47 +852,115 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-// AI Chatbot (Free Gemini) - NETLIFY FUNCTION VERSION
-const WORKER_URL = "https://lambent-blini-bfc728.netlify.app/.netlify/functions/gemini";
-
 function toggleAIChat() {
-  const b = document.getElementById("aiChatBox");
-  b.style.display = b.style.display === "flex" ? "none" : "flex";
-  b.style.flexDirection = "column";
+  const box = document.getElementById("aiChatBox");
+  const wasOpen = box.style.display === "flex";
+  box.style.display = wasOpen ? "none" : "flex";
+  box.style.flexDirection = "column";
+  if (!wasOpen) document.getElementById("aiInput").focus();
 }
 
-function addMsg(t, who) {
-  const d = document.createElement("div");
-  d.style.margin = "6px 0";
-  d.style.textAlign = who === "user" ? "right" : "left";
-  d.innerHTML = `<span style="display:inline-block;padding:6px 10px;border-radius:10px;background:${who==="user"?"var(--olive-light)":"var(--gold-light)"};">${t}</span>`;
-  document.getElementById("aiMessages").appendChild(d);
-  document.getElementById("aiMessages").scrollTop = 9999;
+function addMsg(text, sender, action) {
+  const messages = document.getElementById("aiMessages");
+  const row = document.createElement("div");
+  row.style.margin = "6px 0";
+  row.style.textAlign = sender === "user" ? "right" : "left";
+  const bubble = document.createElement("span");
+  bubble.style.cssText = "display:inline-block;padding:6px 10px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;";
+  bubble.style.background = sender === "user" ? "var(--olive-light)" : "var(--gold-light)";
+  bubble.textContent = text;
+  if (action) {
+    const link = document.createElement(action.href ? "a" : "button");
+    link.textContent = action.label;
+    link.style.cssText = "display:block;margin-top:.5rem;font:inherit;text-decoration:underline;";
+    if (action.href) link.href = action.href;
+    else {
+      link.type = "button";
+      link.addEventListener("click", action.run);
+    }
+    bubble.append(link);
+  }
+  row.append(bubble);
+  messages.append(row);
+  messages.scrollTop = messages.scrollHeight;
+  return row;
+}
+
+function getSiteHelp(question) {
+  const q = question.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim();
+  if (/^(hi|hello|hey|salam|assalamu\s*alaikum|السلام عليكم|سلام)(\s+there)?$/.test(q)) {
+    return { text: "Assalamu Alaikum! I can help you find the Shajra archive, Quran Reader, Ziyarat, Qibla compass, or certificate. What would you like to open?" };
+  }
+  if (/qibla|compass|قبلة|قبلہ/.test(q)) {
+    return { text: "Open the Qibla Finder, start the compass, and allow location access when asked.", action: {
+      label: "Open Qibla Finder", run() { openTab("toolkitTab"); openSiatModule("qibla"); toggleAIChat(); }
+    }};
+  }
+  if (/quran|koran|surah|ayah|قرآن/.test(q)) {
+    return { text: "Choose a surah in the Quran Reader. English and Urdu translations are available from the translation menu.", action: { label: "Open Quran Reader", href: "/quran/" } };
+  }
+  if (/ziyar|ziar|warith|ashura|ameenullah|ameenallah|aaleyasin|jamia|زيارة|زیارت/.test(q)) {
+    return { text: "The Ziyarat Directory lists Warith, Ashura, Aleyasin, Ameenullah, Jamia Kabira, and Aimmat ul Momineen.", action: { label: "Open Ziyarat Directory", href: "/ziyarat.html" } };
+  }
+  if (/certificat|شهادة|سند/.test(q)) {
+    return { text: "Open a person’s lineage record to fill the certificate details, then use Unlock & Print PDF.", action: {
+      label: "Open certificate", run() { openTab("certificateTab"); toggleAIChat(); }
+    }};
+  }
+  if (/shajra|shajjra|lineage|family tree|search|نسب|شجر/.test(q)) {
+    return { text: "Use Search Shajra to look up a person by name or record code.", action: {
+      label: "Open Shajra search", run() { openTab("archiveTab"); toggleAIChat(); document.getElementById("shajraSearchInput").focus(); }
+    }};
+  }
+  return null;
 }
 
 async function sendAI() {
-  const inp = document.getElementById("aiInput");
-  const q = inp.value.trim();
-  if (!q) return;
-  addMsg(q, "user");
-  inp.value = "";
-  addMsg("Thinking...", "ai");
+  const input = document.getElementById("aiInput");
+  const question = input.value.trim();
+  if (!question || input.disabled) return;
+  addMsg(question, "user");
+  input.value = "";
+
+  const help = getSiteHelp(question);
+  if (help) {
+    addMsg(help.text, "ai", help.action);
+    return;
+  }
+
+  // Use the browser model only if it is already installed.
+  const model = window.LanguageModel;
+  const fallback = "I can help with the site’s Shajra search, Quran Reader, Ziyarat, Qibla compass and certificates. Which would you like to open?";
+  if (!model) {
+    addMsg(fallback, "ai");
+    return;
+  }
+
+  input.disabled = true;
+  const pending = addMsg("Thinking…", "ai");
+  let session;
+  const abort = AbortSignal.timeout(12000);
   try {
-    const res = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: q })
+    if (await model.availability() !== "available") {
+      addMsg(fallback, "ai");
+      return;
+    }
+    session = await model.create({
+      initialPrompts: [{ role: "system", content: "You help visitors use Sadat Lineage. The website has Shajra search, Quran Reader, Ziyarat Directory, Qibla compass, and certificates. Explain website navigation concisely. Do not invent lineage records, religious texts, or source citations." }],
+      signal: abort
     });
-    const data = await res.json();
-    const last = document.getElementById("aiMessages").lastChild;
-    last.remove();
-    addMsg(data.candidates?.[0]?.content?.parts?.[0]?.text || "Error", "ai");
-  } catch (e) {
-    const last = document.getElementById("aiMessages").lastChild;
-    last.remove();
-    addMsg("Network error", "ai");
+    const reply = await session.prompt(question, { signal: abort });
+    addMsg(reply.trim() || fallback, "ai");
+  } catch {
+    addMsg(fallback, "ai");
+  } finally {
+    pending.remove();
+    session?.destroy();
+    input.disabled = false;
+    if (document.getElementById("aiChatBox").style.display === "flex") input.focus();
   }
 }
+
 
 initArchive(); openSiatModule("quran"); showLegalDoc("privacy");
 
