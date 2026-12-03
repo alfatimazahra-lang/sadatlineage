@@ -128,6 +128,10 @@
     .footer-links button { background:none; border:none; color:#D5DCD1; cursor:pointer; margin-right:1.2rem; font-size:0.82rem; transition:0.2s; }
     .footer-links button:hover { color:var(--gold-accent); }
     @media print { body * { visibility:hidden; } #certificatePrintArea, #certificatePrintArea * { visibility:visible; } #certificatePrintArea { position:absolute; left:0; top:0; width:100%; } }
+    .qibla-dial { position:relative; box-sizing:border-box; width:min(100%, 13rem); aspect-ratio:1; margin:1rem auto .5rem; border:2px solid var(--gold-accent); border-radius:50%; color:var(--olive-dark); }
+    .qibla-dial span { position:absolute; inset:.4rem 0 auto; font-size:.8rem; }
+    .qibla-needle { position:absolute; inset:0; }
+    .qibla-needle::before { content:""; position:absolute; top:17%; left:50%; width:22%; height:34%; background:var(--olive-primary); clip-path:polygon(50% 0, 100% 49%, 67% 49%, 67% 100%, 33% 100%, 33% 49%, 0 49%); transform:translateX(-50%); }
   </style>
 </head>
 <body>
@@ -645,12 +649,21 @@ async function loadMatrimonyProfiles() {
 }
 
 function openSiatModule(mod) {
+  stopQiblaCompass();
   const modules = {
     quran: { t: "Al Quran — Surah Al-Fatiha", b: '<div dir="rtl" style="font-family:var(--font-arabic); font-size:1.4rem; line-height:2.2; background:#fffdf7; padding:1.2rem; border-radius:10px; text-align:center;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴾١﴿ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴾٢﴿ الرَّحْمَٰنِ الرَّحِيمِ ﴾٣﴿ مَالِكِ يَوْمِ الدِّينِ ﴾٤﴿ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴾٥﴿ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴾٦﴿ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴾٧﴿</div>' },
     duas: { t: "Duas Directory", b: '<div dir="rtl" style="font-family:var(--font-arabic); font-size:1.25rem; background:#fffdf7; padding:1rem; border-radius:8px;">اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ... (Dua Kumayl)</div>' },
     ziaraah: { t: "Ziyarat Directory", b: '<div dir="rtl" style="font-family:var(--font-arabic); font-size:1.25rem; background:#fffdf7; padding:1rem; border-radius:8px;">السَّلَامُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ (Ziyarat Ashura)</div>' },
     salah: { t: "Digital Tasbeeh-e-Zahra (s.a.)", b: '<div style="text-align:center;"><div id="tasbeehPhase" style="font-weight:700; color:var(--olive-dark);">34 × Allahu Akbar</div><div class="tasbeeh-circle" onclick="incrementTasbeeh()"><div class="tasbeeh-count" id="tasbeehCounter">0</div><small style="color:#D5DCD1;">TAP</small></div><button class="btn-emerald" onclick="resetTasbeeh()">Reset Counter</button></div>' },
-    qibla: { t: "GPS Qibla Finder", b: '<button class="btn-gold" style="width:100%;" onclick="findQiblaDirection()">Detect Qibla Direction (GPS)</button><div id="qiblaResult" style="margin-top:1rem; padding:1rem; background:var(--bg-cream-card); text-align:center; font-weight:700; border-radius:8px;">Tap button to locate direction.</div>' }
+    qibla: { t: "GPS Qibla Finder", b: `
+      <button class="btn-gold" type="button" style="width:100%;" onclick="findQiblaDirection()">Start Qibla Compass</button>
+      <div id="qiblaResult" style="margin-top:1rem;padding:1rem;background:var(--bg-cream-card);text-align:center;border-radius:8px;">
+        <strong id="qiblaBearing" role="status">Allow location access to calculate the Qibla bearing.</strong>
+        <div id="qiblaDial" class="qibla-dial" aria-hidden="true" hidden>
+          <span>Top of phone</span><div id="qiblaNeedle" class="qibla-needle"></div>
+        </div>
+        <p id="qiblaSensorStatus" role="status" style="margin:.5rem 0 0;"></p>
+      </div>` },
   };
   const item = modules[mod] || modules.quran;
   document.getElementById("siatModuleTitle").textContent = item.t;
@@ -664,18 +677,100 @@ function incrementTasbeeh() {
 }
 function resetTasbeeh() { tasbeehCount = 0; document.getElementById("tasbeehCounter").textContent = "0"; }
 
+let stopQiblaCompass = () => {};
+
 function findQiblaDirection() {
-  const out = document.getElementById("qiblaResult");
-  if (!navigator.geolocation) { out.textContent = "GPS not supported."; return; }
-  out.textContent = "Locating GPS...";
+  stopQiblaCompass();
+  const bearingStatus = document.getElementById("qiblaBearing");
+  const sensorStatus = document.getElementById("qiblaSensorStatus");
+  const dial = document.getElementById("qiblaDial");
+  const needle = document.getElementById("qiblaNeedle");
+  let active = true, bearing, heading, rotation = 0, sensorTimer;
+
+  dial.hidden = true;
+  sensorStatus.textContent = "";
+  if (!navigator.geolocation) {
+    bearingStatus.textContent = "Location is unavailable in this browser.";
+    return;
+  }
+  bearingStatus.textContent = "Getting your location…";
+  sensorStatus.textContent = "Waiting for compass data…";
+
+  const normalize = angle => ((angle % 360) + 360) % 360;
+  function renderCompass() {
+    if (!Number.isFinite(bearing) || !Number.isFinite(heading)) return;
+    const screenAngle = screen.orientation?.angle ?? window.orientation ?? 0;
+    const relative = bearing - heading - screenAngle;
+    rotation += normalize(relative - rotation + 180) - 180;
+    needle.style.transform = "rotate(" + rotation + "deg)";
+    dial.hidden = false;
+  }
+
+  function readOrientation(event) {
+    if (!active) return;
+    if (Number.isFinite(event.webkitCompassHeading) && event.webkitCompassHeading >= 0
+      && !(event.webkitCompassAccuracy < 0)) {
+      heading = event.webkitCompassHeading;
+    } else if ((event.absolute || event.type === "deviceorientationabsolute") && Number.isFinite(event.alpha)) {
+      heading = normalize(-event.alpha);
+    } else {
+      return;
+    }
+    clearTimeout(sensorTimer);
+    sensorStatus.textContent = "Hold your phone flat and turn until the arrow points to the top.";
+    renderCompass();
+  }
+
+  function startSensors() {
+    if (!active) return;
+    window.addEventListener("deviceorientationabsolute", readOrientation);
+    window.addEventListener("deviceorientation", readOrientation);
+    sensorTimer = setTimeout(() => {
+      sensorStatus.textContent = "Compass data unavailable. Use the bearing above with a compass set to true north.";
+    }, 5000);
+  }
+
+  stopQiblaCompass = () => {
+    active = false;
+    dial.hidden = true;
+    sensorStatus.textContent = "";
+    clearTimeout(sensorTimer);
+    window.removeEventListener("deviceorientationabsolute", readOrientation);
+    window.removeEventListener("deviceorientation", readOrientation);
+  };
+
+  const orientation = window.DeviceOrientationEvent;
+  const permissionDenied = () => {
+    if (active) sensorStatus.textContent = "Compass access is blocked. You can still use the bearing above.";
+  };
+  if (typeof orientation?.requestPermission === "function") {
+    // Safari requires this call directly from the button gesture.
+    orientation.requestPermission(true).then(result => {
+      if (result === "granted") startSensors();
+      else permissionDenied();
+    }).catch(permissionDenied);
+  } else {
+    startSensors();
+  }
+
   navigator.geolocation.getCurrentPosition(pos => {
-    const lat1 = pos.coords.latitude * Math.PI / 180, lon1 = pos.coords.longitude * Math.PI / 180;
-    const lat2 = 21.4225 * Math.PI / 180, lon2 = 39.8262 * Math.PI / 180;
-    const y = Math.sin(lon2 - lon1) * Math.cos(lat2);
-    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(lon2 - lon1);
-    const angle = ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
-    out.innerHTML = 'Exact Qibla Bearing: <span style="color:var(--olive-primary); font-size:1.3rem;">' + angle.toFixed(1) + '°</span> from True North';
-  }, err => { out.textContent = "Permission error: " + err.message; });
+    if (!active) return;
+    const rad = Math.PI / 180;
+    const lat = pos.coords.latitude * rad;
+    const kaabaLat = 21.4225 * rad;
+    const lonDelta = (39.8262 - pos.coords.longitude) * rad;
+    const y = Math.sin(lonDelta) * Math.cos(kaabaLat);
+    const x = Math.cos(lat) * Math.sin(kaabaLat) - Math.sin(lat) * Math.cos(kaabaLat) * Math.cos(lonDelta);
+    bearing = normalize(Math.atan2(y, x) / rad);
+    bearingStatus.textContent = "Qibla bearing · " + bearing.toFixed(1) + "° from true north";
+    renderCompass();
+  }, error => {
+    if (!active) return;
+    stopQiblaCompass();
+    bearingStatus.textContent = error.code === 1
+      ? "Location access is blocked. Enable location for this site and try again."
+      : "Could not get your location. Check your location settings and try again.";
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 }
 
 async function unlockAdminPortal() {
@@ -696,6 +791,7 @@ function setLanguage(l) {
 }
 
 function openTab(id) {
+  if (id !== "toolkitTab") stopQiblaCompass();
   document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
   document.querySelectorAll(".hub-tile").forEach(t => t.classList.remove("active-tile"));
   const target = document.getElementById(id);
