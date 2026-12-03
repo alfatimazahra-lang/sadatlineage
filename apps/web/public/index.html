@@ -423,12 +423,27 @@ async function initArchive() {
 
   try {
     const initial = await sbFetch("public_people_view?select=*&order=id.asc&limit=8");
-    cachedPeople = initial || [];
+    cachedPeople = await attachFatherNames(initial || []);
     document.getElementById("searchStatus").textContent = "Showing " + cachedPeople.length + " canonical records:";
     renderPersonCards(cachedPeople);
   } catch (e) {
     document.getElementById("searchStatus").textContent = "Type 3+ letters to search canonical records.";
   }
+}
+
+// The table stores father_id (a number), not a father name, so look the names up.
+// The card still uses father_name when the view happens to provide it.
+async function attachFatherNames(list) {
+  const ids = [...new Set(list.filter(p => !p.father_name && Number.isSafeInteger(p.father_id)).map(p => p.father_id))];
+  if (!ids.length) return list;
+  try {
+    const fathers = await sbFetch("public_people_view?select=id,full_name&id=in.(" + ids.join(",") + ")");
+    const byId = new Map((fathers || []).map(f => [f.id, f.full_name]));
+    list.forEach(p => { if (!p.father_name && byId.has(p.father_id)) p.father_name = byId.get(p.father_id); });
+  } catch (e) {
+    console.warn("Father lookup failed:", e);
+  }
+  return list;
 }
 
 function handleLiveSearch() {
@@ -466,6 +481,7 @@ async function executeShajraSearch() {
     } else {
       cachedPeople = await sbFetch("public_people_view?" + filter) || [];
     }
+    await attachFatherNames(cachedPeople);
     statusEl.textContent = "Found " + cachedPeople.length + " verified record(s):";
     renderPersonCards(cachedPeople);
   } catch (e) {
@@ -487,7 +503,7 @@ function renderPersonCards(list) {
         </span><br/>
         <strong style="font-size:1.05rem;">${escapeHtml(p.full_name)}</strong></div></div>
         <div style="font-size:0.86rem; color:var(--text-muted);">Father: <strong>${escapeHtml(p.father_name || "—")}</strong><br/>
-        Source: <em>${escapeHtml(p.source_book || "")}</em> ${escapeHtml(p.source_page || "")}</div>
+        Source: <em>${escapeHtml(p.source_book || "—")}</em> ${escapeHtml(p.source_page || "")}</div>
         <button class="btn-emerald" onclick="viewFullLineage(${list.indexOf(p)})">View Lineage & Shajra</button></div>`;
   }).join("");
 }
