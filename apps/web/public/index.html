@@ -398,13 +398,14 @@ const sbHeaders = { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/js
 let cachedPeople = [], selectedPersonRecord = null, searchTimer = null, tasbeehCount = 0;
 
 async function sbFetch(endpoint) {
-  try {
-    const res = await fetch(SUPABASE_REST + endpoint, { headers: sbHeaders });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return res.json();
-  } catch (err) {
-    throw new Error(err.message);
+  const res = await fetch(SUPABASE_REST + endpoint, { headers: sbHeaders });
+  if (!res.ok) {
+    // PostgREST explains a 400 in the body (e.g. 'column ... does not exist'); keep that detail.
+    let detail = "";
+    try { const body = await res.json(); detail = body.message || body.hint || ""; } catch (_) {}
+    throw new Error("HTTP " + res.status + (detail ? " — " + detail : ""));
   }
+  return res.json();
 }
 
 async function initArchive() {
@@ -445,12 +446,26 @@ async function executeShajraSearch() {
   statusEl.textContent = "Searching canonical database...";
   try {
     let filter = "select=*&order=id.asc&limit=40";
-    if (qRaw.length >= 3) {
-      const q = encodeURIComponent(qRaw);
-      filter += "&or=(full_name.ilike.*" + q + "*,person_code.ilike.*" + q + "*,father_name.ilike.*" + q + "*)";
-    }
     if (bId) filter += "&branch_id=eq." + encodeURIComponent(bId);
-    cachedPeople = await sbFetch("public_people_view?" + filter) || [];
+
+    if (qRaw.length >= 3) {
+      // One request per column instead of or=(...): a comma or bracket typed in a name
+      // breaks the or() syntax and returns HTTP 400. Only columns the view is known to
+      // have are searched; a failing column is skipped so it cannot break the whole search.
+      const like = encodeURIComponent("*" + qRaw.replace(/\*/g, "") + "*");
+      const results = await Promise.allSettled(
+        ["full_name", "full_name_ur", "person_code"].map(col =>
+          sbFetch("public_people_view?" + filter + "&" + col + "=ilike." + like))
+      );
+      const ok = results.filter(r => r.status === "fulfilled");
+      results.filter(r => r.status === "rejected").forEach(r => console.warn("Search column failed:", r.reason));
+      if (!ok.length) throw results[0].reason;
+      const byId = new Map();
+      ok.forEach(r => (r.value || []).forEach(p => { if (!byId.has(p.id)) byId.set(p.id, p); }));
+      cachedPeople = [...byId.values()].sort((a, b) => a.id - b.id).slice(0, 40);
+    } else {
+      cachedPeople = await sbFetch("public_people_view?" + filter) || [];
+    }
     statusEl.textContent = "Found " + cachedPeople.length + " verified record(s):";
     renderPersonCards(cachedPeople);
   } catch (e) {
