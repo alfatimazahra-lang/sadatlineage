@@ -1,19 +1,195 @@
 ---
 import Layout from '../layouts/Layout.astro';
 ---
-
 <Layout title="Quran Reader — Sadat Lineage">
-  <div class="max-w-4xl mx-auto px-4 py-12">
-    <header class="text-center mb-12">
-      <h1 class="font-serif text-4xl md:text-5xl font-bold text-olive-dark mb-4">Quran Reader</h1>
-      <p class="font-arabic text-3xl text-gold mb-4">القرآن الكريم</p>
-      <p class="text-olive-mid max-w-2xl mx-auto">Read the Quran with Arabic text, translations, and audio.</p>
-    </header>
-    <div id="quran-app" class="card p-6 min-h-[500px]">
-      <p class="text-center text-olive-mid">Quran Reader component loads here...</p>
+  <link rel="stylesheet" href="/ornamental-page.css" />
+  <section class="quran-reader" aria-labelledby="quran-title">
+    <h1 id="quran-title" class="font-serif text-4xl font-bold text-olive-dark">Quran Reader</h1>
+    <div class="quran-controls">
+      <label>Surah
+        <select id="quran-surah" disabled></select>
+      </label>
+      <label>Translation
+        <select id="quran-language">
+          <option value="arabic">Arabic only</option>
+          <option value="translation_en">English</option>
+          <option value="translation_ur">Urdu</option>
+        </select>
+      </label>
     </div>
-  </div>
+    <p id="quran-status" role="status">Loading surahs…</p>
+    <div id="quran-pages" aria-busy="true"></div>
+    <div id="quran-pagination" class="quran-pagination" hidden>
+      <button type="button" id="quran-prev">Previous page</button>
+      <span id="quran-page-number" aria-live="polite"></span>
+      <button type="button" id="quran-next">Next page</button>
+    </div>
+  </section>
   <script>
-    import('/src/components/QuranReader.tsx').then(m => m.default()).catch(console.error);
+    import { supabase } from '../lib/supabase';
+
+    const chapterSelect = document.querySelector<HTMLSelectElement>('#quran-surah')!;
+    const language = document.querySelector<HTMLSelectElement>('#quran-language')!;
+    const status = document.querySelector<HTMLElement>('#quran-status')!;
+    const pages = document.querySelector<HTMLElement>('#quran-pages')!;
+    const pagination = document.querySelector<HTMLElement>('#quran-pagination')!;
+    const previous = document.querySelector<HTMLButtonElement>('#quran-prev')!;
+    const next = document.querySelector<HTMLButtonElement>('#quran-next')!;
+    const pageNumber = document.querySelector<HTMLElement>('#quran-page-number')!;
+
+    type Chapter = { surah: number; name_ar: string; name_en: string; name_transliteration: string; verses_count: number };
+    type Verse = { ayah: number; page: number | null; arabic: string; translation_en: string | null; translation_ur: string | null };
+    let chapters: Chapter[] = [];
+    let pageGroups: Verse[][] = [];
+    let selectedPage = 0;
+    let currentRequest = 0;
+
+    function renderPage() {
+      const chapter = chapters.find(row => row.surah === Number(chapterSelect.value));
+      const verses = pageGroups[selectedPage];
+      if (!chapter || !verses) return;
+
+      const shell = document.createElement('article');
+      shell.className = 'ornamental-page-shell';
+      const paper = document.createElement('div');
+      paper.className = 'ornamental-page';
+      const frame = new Image(1083, 1498);
+      frame.src = '/ornamental-frame.webp';
+      frame.className = 'ornamental-page-frame';
+      frame.alt = '';
+      const title = document.createElement('h2');
+      title.className = 'ornamental-quran-text';
+      title.lang = 'ar';
+      title.dir = 'rtl';
+      title.textContent = chapter.name_ar;
+      const arabic = document.createElement('p');
+      arabic.className = 'ornamental-quran-text';
+      arabic.lang = 'ar';
+      arabic.dir = 'rtl';
+      for (const verse of verses) {
+        const number = document.createElement('span');
+        number.className = 'quran-ayah-number';
+        number.textContent = ' ﴿' + verse.ayah.toLocaleString('ar', { numberingSystem: 'arab' }) + '﴾ ';
+        arabic.append(verse.arabic, number);
+      }
+      paper.append(frame, title, arabic);
+      shell.append(paper);
+      pages.replaceChildren(shell);
+
+      const translation = language.value;
+      if (translation === 'translation_en' || translation === 'translation_ur') {
+        const list = document.createElement('section');
+        list.className = 'quran-translation';
+        list.lang = translation === 'translation_ur' ? 'ur' : 'en';
+        list.dir = translation === 'translation_ur' ? 'rtl' : 'ltr';
+        const heading = document.createElement('h3');
+        heading.textContent = translation === 'translation_ur' ? 'اردو ترجمہ' : 'English translation';
+        list.append(heading);
+        for (const verse of verses) {
+          const text = document.createElement('p');
+          text.textContent = verse.ayah + '. ' + (verse[translation] || (translation === 'translation_ur' ? 'ترجمہ دستیاب نہیں' : 'Translation unavailable'));
+          list.append(text);
+        }
+        pages.append(list);
+      }
+
+      pagination.hidden = pageGroups.length < 2;
+      previous.disabled = selectedPage === 0;
+      next.disabled = selectedPage === pageGroups.length - 1;
+      pageNumber.textContent = 'Page ' + (selectedPage + 1) + ' of ' + pageGroups.length;
+    }
+
+    async function loadSurah() {
+      const request = ++currentRequest;
+      const chapter = chapters.find(row => row.surah === Number(chapterSelect.value));
+      if (!chapter) return;
+      pages.replaceChildren();
+      pages.setAttribute('aria-busy', 'true');
+      pagination.hidden = true;
+      pageGroups = [];
+      status.textContent = 'Loading ' + (chapter.name_transliteration || chapter.name_en) + '…';
+      try {
+        const { data, error } = await supabase.from('quran_verses')
+          .select('ayah,page,arabic,translation_en,translation_ur')
+          .eq('surah', chapter.surah).order('ayah');
+        if (request !== currentRequest) return;
+        if (error) throw error;
+        const verses = (data || []) as Verse[];
+        if (!verses.length) {
+          status.textContent = 'No verses are available for this surah.';
+          return;
+        }
+
+        const groups: Verse[][] = [];
+        let groupLength = 0;
+        for (const verse of verses) {
+          const group = groups.at(-1);
+          const characters = verse.arabic.length;
+          if (!group || verse.page !== group[0].page || groupLength + characters > 720) {
+            groups.push([verse]);
+            groupLength = characters;
+          } else {
+            group.push(verse);
+            groupLength += characters;
+          }
+        }
+        selectedPage = 0;
+        pageGroups = groups;
+        status.textContent = verses.length === chapter.verses_count ? '' : 'Showing ' + verses.length + ' of ' + chapter.verses_count + ' verses.';
+        renderPage();
+      } catch {
+        if (request === currentRequest) status.textContent = 'Unable to load verses. Select a surah to try again.';
+      } finally {
+        if (request === currentRequest) pages.setAttribute('aria-busy', 'false');
+      }
+    }
+
+    async function loadChapters() {
+      try {
+        const { data, error } = await supabase.from('quran_chapters')
+          .select('surah,name_ar,name_en,name_transliteration,verses_count').order('surah');
+        if (error || !data?.length) throw new Error('Quran chapters unavailable');
+        chapters = data as Chapter[];
+        for (const chapter of chapters) {
+          const option = document.createElement('option');
+          option.value = String(chapter.surah);
+          option.textContent = chapter.surah + '. ' + (chapter.name_transliteration || chapter.name_en) + ' · ' + chapter.name_ar;
+          chapterSelect.append(option);
+        }
+        const requested = new URLSearchParams(location.search).get('surah');
+        if (requested && chapters.some(chapter => String(chapter.surah) === requested)) chapterSelect.value = requested;
+        chapterSelect.disabled = false;
+        await loadSurah();
+      } catch {
+        status.textContent = 'Unable to load the list of surahs. Please reload the page to try again.';
+        pages.setAttribute('aria-busy', 'false');
+      }
+    }
+
+    function movePage(delta: number) {
+      selectedPage += delta;
+      renderPage();
+      pages.scrollIntoView({ block: 'start' });
+    }
+
+    chapterSelect.addEventListener('change', loadSurah);
+    language.addEventListener('change', renderPage);
+    previous.addEventListener('click', () => movePage(-1));
+    next.addEventListener('click', () => movePage(1));
+    void loadChapters();
   </script>
+  <style>
+    .quran-reader { width:min(100% - 2rem, 48rem); margin:2.5rem auto; text-align:center; }
+    .quran-controls, .quran-pagination { display:flex; flex-wrap:wrap; justify-content:center; gap:.75rem 1rem; margin:1.25rem auto; align-items:center; }
+    .quran-controls label { display:grid; gap:.25rem; text-align:start; }
+    .quran-controls select, .quran-pagination button { min-height:2.75rem; max-width:100%; border:1px solid #c8bd9b; border-radius:.5rem; padding:.45rem .65rem; background:#fffdf7; color:#31392d; }
+    .quran-controls select { max-width:min(19rem, 80vw); }
+    .quran-pagination[hidden] { display:none; }
+    .quran-pagination button:disabled { opacity:.55; }
+    #quran-pages { scroll-margin-top:1rem; }
+    #quran-status { margin:.5rem auto; }
+    :global(.quran-ayah-number) { color:#805722; white-space:nowrap; }
+    :global(.quran-translation) { margin:1.25rem auto; max-width:36rem; text-align:start; }
+    :global(.quran-translation p) { margin:.6rem 0; }
+  </style>
 </Layout>
