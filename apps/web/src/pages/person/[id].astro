@@ -21,12 +21,27 @@ const person = await getPerson(Number(id));
           <h1 class="font-serif text-3xl md:text-4xl font-bold text-olive-dark mb-2">{person.full_name}</h1>
           {person.full_name_ur && <p class="font-urdu text-2xl text-gold mb-2">{person.full_name_ur}</p>}
           {person.full_name_ar && <p class="font-arabic text-2xl text-gold mb-4">{person.full_name_ar}</p>}
+          
+          {/* फोटो सेक्शन */}
+          {person.image_url && (
+            <figure class="mb-4 text-center">
+              <img 
+                src={person.image_url} 
+                alt={person.full_name} 
+                class="max-w-md mx-auto rounded-lg shadow-md border border-olive-200"
+                loading="lazy"
+              />
+              <figcaption class="mt-2 text-xs text-olive-mid">{person.full_name}</figcaption>
+            </figure>
+          )}
+          
           <div class="flex flex-wrap gap-4 text-sm text-olive-mid">
             <span>Code: <span class="font-mono text-olive-dark">{person.person_code}</span></span>
             <span>Generation: <span class="font-mono text-olive-dark">{person.sadat_generation}</span></span>
             <span>Status: <span class="px-2 py-1 bg-gold-50 text-gold rounded-full text-xs">{person.verification_status}</span></span>
           </div>
         </header>
+        
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <dl class="space-y-4">
             <dt class="text-olive-mid">Father</dt>
@@ -51,6 +66,30 @@ const person = await getPerson(Number(id));
             <dd class="font-arabic text-olive-mid">{person.lineage_ar ?? 'غير محدد'}</dd>
           </dl>
         </div>
+        
+        {/* बायोग्राफी सेक्शन */}
+        {person.biography || person.book_text_english || person."Education" || person."Address" ? (
+          <div class="mt-8 pt-6 border-t border-olive-200">
+            <h3 class="text-lg font-bold text-olive-dark mb-3">Biography</h3>
+            {person.book_text_english && (
+              <p class="mb-2 text-sm text-olive-mid">{person.book_text_english}</p>
+            )}
+            {person.biography && !person.book_text_english && (
+              <p class="mb-2 text-sm text-olive-mid">{person.biography}</p>
+            )}
+            {person."Education" && (
+              <p class="mb-1 text-sm"><strong class="text-olive-mid">Education:</strong> {person."Education"}</p>
+            )}
+            {person."Address" && (
+              <p class="mb-1 text-sm"><strong class="text-olive-mid">Address:</strong> {person."Address"}</p>
+            )}
+          </div>
+        ) : (
+          <div class="mt-8 pt-6 border-t border-olive-200">
+            <p class="text-olive-mid">Biography: —</p>
+          </div>
+        )}
+        
         {/* Source Section */}
         {person.source_type || person.source_book || person.source_page || person.source_reference ? (
           <div class="mt-8 pt-6 border-t border-olive-200">
