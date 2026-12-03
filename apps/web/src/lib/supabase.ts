@@ -54,7 +54,7 @@ export type Branch = {
 
 export async function getPerson(id: number): Promise<Person | null> {
   const { data, error } = await getSupabase()
-    .from('people')
+    .from('people_with_source')
     .select('*')
     .eq('id', id)
     .single();
@@ -74,8 +74,8 @@ export async function getBranch(id: number): Promise<Branch | null> {
 
 export async function searchPeople(query: string, limit = 20) {
   const { data, error } = await getSupabase()
-    .from('people')
-    .select('id, person_code, full_name, sadat_generation, branch_id, life_status, verification_status, image_url')
+    .from('people_with_source')
+    .select('id, person_code, full_name, sadat_generation, branch_id, life_status, verification_status, image_url, source_type, source_book, source_page, source_reference, source_url')
     .or(`full_name.ilike.%${query}%,person_code.ilike.%${query}%`)
     .limit(limit);
   if (error) return [];

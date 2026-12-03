@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import { getPerson, supabase } from '@lib/supabase';
 
 export async function getStaticPaths() {
-  const { data, error } = await supabase.from('people').select('id').limit(5000);
+  const { data, error } = await supabase.from('people_with_source').select('id').limit(5000);
   if (error || !data) return [];
   return data.map(p => ({ params: { id: String(p.id) } }));
 }
@@ -51,6 +51,23 @@ const person = await getPerson(Number(id));
             <dd class="font-arabic text-olive-mid">{person.lineage_ar ?? 'غير محدد'}</dd>
           </dl>
         </div>
+        {/* Source Section */}
+        {person.source_type || person.source_book || person.source_page || person.source_reference ? (
+          <div class="mt-8 pt-6 border-t border-olive-200">
+            <h3 class="text-lg font-bold text-olive-dark mb-3">Source</h3>
+            {person.source_type && <p class="mb-1"><strong class="text-olive-mid">Type:</strong> {person.source_type}</p>}
+            {person.source_book && <p class="mb-1"><strong class="text-olive-mid">Book:</strong> {person.source_book}</p>}
+            {person.source_page && <p class="mb-1"><strong class="text-olive-mid">Page:</strong> {person.source_page}</p>}
+            {person.source_reference && <p class="mb-1"><strong class="text-olive-mid">Reference:</strong> {person.source_reference}</p>}
+            {person.source_url && (
+              <a href={person.source_url} target="_blank" rel="noopener noreferrer" class="text-gold hover:underline mt-2 inline-block">View Source URL</a>
+            )}
+          </div>
+        ) : (
+          <div class="mt-8 pt-6 border-t border-olive-200">
+            <p class="text-olive-mid">Source: —</p>
+          </div>
+        )}
       </article>
     ) : (
       <div class="card p-12 text-center">
