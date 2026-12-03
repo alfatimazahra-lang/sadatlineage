@@ -47,7 +47,10 @@
     body { font-family: var(--font-sans); background: var(--bg-cream); color: var(--text-dark); line-height:1.6; -webkit-font-smoothing:antialiased; }
     [dir="rtl"] { text-align:right; }
     h1, h2, h3, h4 { font-family: var(--font-serif); }
-    #royalWelcomeOverlay { position:fixed; inset:0; z-index:9999; background:linear-gradient(135deg,#2F362C 0%,#4A5446 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; padding:1.5rem; animation:fadeOutCurtain 0.8s cubic-bezier(0.77,0,0.175,1) forwards; animation-delay:2s; }
+    #royalWelcomeOverlay { position:fixed; inset:0; z-index:9999; background:linear-gradient(135deg,#2F362C 0%,#4A5446 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; padding:1.5rem; transition:opacity 0.8s ease, visibility 0.8s; }
+    #royalWelcomeOverlay.hide { opacity:0; visibility:hidden; pointer-events:none; }
+    #royalWelcomeOverlay .skip-btn { margin-top:2rem; background:transparent; border:1px solid rgba(255,255,255,0.4); color:#fff; padding:0.5rem 1.2rem; border-radius:20px; cursor:pointer; font-size:0.85rem; }
+    @media (prefers-reduced-motion: reduce) { #royalWelcomeOverlay { transition:none; } }
     .welcome-crest { width:70px; height:70px; border-radius:50%; background:var(--gold-accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-family:var(--font-arabic); font-weight:700; margin-bottom:1rem; box-shadow:0 0 30px rgba(200,157,84,0.4); }
     .welcome-bismillah { font-family:var(--font-arabic); font-size:2.2rem; color:var(--gold-accent); margin-bottom:0.4rem; }
     @keyframes fadeOutCurtain { to{opacity:0;visibility:hidden;pointer-events:none;} }
@@ -134,6 +137,7 @@
   <div class="welcome-crest">سل</div>
   <div class="welcome-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
   <div style="font-size:0.95rem; letter-spacing:0.5px; opacity:0.95;">Assalamu Alaikum • Welcome to Sadat Lineage Archive</div>
+  <button class="skip-btn" type="button">Skip</button>
 </div>
 
 <header>
@@ -752,12 +756,19 @@ async function sendAI() {
 
 initArchive(); openSiatModule("quran"); showLegalDoc("privacy");
 
-document.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => {
-    const overlay = document.getElementById("royalWelcomeOverlay");
-    if (overlay) overlay.style.opacity = "0";
-  }, 2000);
-});
+</script>
+<script>
+(function () {
+  var ov = document.getElementById('royalWelcomeOverlay');
+  if (!ov) return;
+  if (sessionStorage.getItem('welcomeSeen')) { ov.style.display = 'none'; return; }
+  function closeWelcome() {
+    ov.classList.add('hide');
+    sessionStorage.setItem('welcomeSeen', '1');
+  }
+  ov.addEventListener('click', closeWelcome);
+  setTimeout(closeWelcome, 2500);
+})();
 </script>
 </body>
 </html>
