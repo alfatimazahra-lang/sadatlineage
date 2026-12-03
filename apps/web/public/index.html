@@ -105,7 +105,6 @@
     .badge-daughter { background:var(--gold-light); color:#8C6B12; }
     .badge-code { background:var(--bg-cream); color:var(--text-muted); }
     .bio-box-en { background:var(--bg-cream-card); border-left:3px solid var(--olive-primary); padding:1rem; border-radius:8px; font-size:0.9rem; margin-top:0.75rem; color:var(--text-dark); }
-    .bio-box-ur { background:var(--gold-light); border-right:3px solid var(--gold-accent); padding:1rem; border-radius:8px; font-size:1.05rem; line-height:1.95; margin-top:0.75rem; direction:rtl; text-align:right; font-family:var(--font-arabic); }
     .tree-chain { position:relative; border-left:2px dashed var(--gold-accent); margin:1.2rem 0 1.2rem 0.8rem; padding-left:1.5rem; max-height:520px; overflow-y:auto; }
     .tree-node { position:relative; padding:0.85rem 1.1rem; margin-bottom:0.75rem; background:var(--bg-cream-card); border-radius:10px; border:1px solid var(--border-color); font-size:0.92rem; }
     .tree-node::before { content:""; position:absolute; left:-1.85rem; top:50%; width:1.1rem; height:2px; background:var(--gold-accent); }
@@ -427,7 +426,7 @@ async function initArchive() {
   } catch (e) {}
 
   try {
-    const initial = await sbFetch("public_people_view?select=*&order=id.asc&limit=8");
+    const initial = await sbFetch("public_person_full_view?select=*&order=id.asc&limit=8");
     cachedPeople = await attachFatherNames(initial || []);
     document.getElementById("searchStatus").textContent = "Showing " + cachedPeople.length + " canonical records:";
     renderPersonCards(cachedPeople);
@@ -442,7 +441,7 @@ async function attachFatherNames(list) {
   const ids = [...new Set(list.filter(p => !p.father_name && Number.isSafeInteger(p.father_id)).map(p => p.father_id))];
   if (!ids.length) return list;
   try {
-    const fathers = await sbFetch("public_people_view?select=id,full_name&id=in.(" + ids.join(",") + ")");
+    const fathers = await sbFetch("public_person_full_view?select=id,full_name&id=in.(" + ids.join(",") + ")");
     const byId = new Map((fathers || []).map(f => [f.id, f.full_name]));
     list.forEach(p => { if (!p.father_name && byId.has(p.father_id)) p.father_name = byId.get(p.father_id); });
   } catch (e) {
@@ -475,7 +474,7 @@ async function executeShajraSearch() {
       const like = encodeURIComponent("*" + qRaw.replace(/\*/g, "") + "*");
       const results = await Promise.allSettled(
         ["full_name", "full_name_ur", "person_code"].map(col =>
-          sbFetch("public_people_view?" + filter + "&" + col + "=ilike." + like))
+          sbFetch("public_person_full_view?" + filter + "&" + col + "=ilike." + like))
       );
       const ok = results.filter(r => r.status === "fulfilled");
       results.filter(r => r.status === "rejected").forEach(r => console.warn("Search column failed:", r.reason));
@@ -484,7 +483,7 @@ async function executeShajraSearch() {
       ok.forEach(r => (r.value || []).forEach(p => { if (!byId.has(p.id)) byId.set(p.id, p); }));
       cachedPeople = [...byId.values()].sort((a, b) => a.id - b.id).slice(0, 40);
     } else {
-      cachedPeople = await sbFetch("public_people_view?" + filter) || [];
+      cachedPeople = await sbFetch("public_person_full_view?" + filter) || [];
     }
     await attachFatherNames(cachedPeople);
     statusEl.textContent = "Found " + cachedPeople.length + " verified record(s):";
@@ -528,8 +527,7 @@ async function viewFullLineage(idx) {
     (src ? " | <strong>Source Reference:</strong> " + escapeHtml(src) : "");
 
   let bio = "";
-  if (p.book_text_english) bio += '<div class="bio-box-en">' + escapeHtml(p.book_text_english) + '</div>';
-  if (p.book_text_urdu) bio += '<div class="bio-box-ur">' + escapeHtml(p.book_text_urdu) + '</div>';
+  if (p.biography_en) bio += '<div class="bio-box-en">' + escapeHtml(p.biography_en) + '</div>';
   document.getElementById("selectedPersonBio").innerHTML = bio;
 
   const box = document.getElementById("lineageChainContainer");
@@ -548,7 +546,7 @@ async function viewFullLineage(idx) {
     if (p.lineage_path) {
       const ids = String(p.lineage_path).split("/").filter(s => /^\d+$/.test(s));
       if (ids.length) {
-        const anc = await sbFetch("public_people_view?id=in.(" + ids.join(",") + ")&select=id,person_code,full_name,global_generation");
+        const anc = await sbFetch("public_person_full_view?id=in.(" + ids.join(",") + ")&select=id,person_code,full_name,global_generation");
         const map = {}; anc.forEach(a => map[String(a.id)] = a);
         const ord = ids.map(id => map[String(id)]).filter(Boolean);
         if (ord.length > 1) chain = ord.reverse();
@@ -564,7 +562,7 @@ async function viewFullLineage(idx) {
     for (let i = 0; i < 150 && Number.isSafeInteger(next) && !seen.has(next); i++) {
       let rows;
       try {
-        rows = await sbFetch("public_people_view?select=id,person_code,full_name,global_generation,father_id&id=eq." + next);
+        rows = await sbFetch("public_person_full_view?select=id,person_code,full_name,global_generation,father_id&id=eq." + next);
       } catch (e) { console.warn("Ancestor lookup failed:", e); note = "Could not load all ancestors."; break; }
       if (token !== lineageToken) return;
       const a = rows && rows[0];
@@ -638,7 +636,7 @@ async function submitCanonicalRecord(e) {
 
 async function loadMatrimonyProfiles() {
   const g = document.getElementById("matGender").value;
-  let q = "public_people_view?select=*&life_status=eq.Living&limit=10";
+  let q = "public_person_full_view?select=*&life_status=eq.Living&limit=10";
   if (g !== "All") q += "&gender=eq." + g;
   const recs = await sbFetch(q);
   document.getElementById("matrimonyList").innerHTML = (recs || []).map(r =>
