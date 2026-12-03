@@ -414,8 +414,9 @@ async function initArchive() {
     const sel = document.getElementById("branchFilter");
     sel.innerHTML = '<option value="">All Branches / Khandan</option>';
     (branches || []).forEach(b => {
+      if (!b.branch_code) return; // public_people_view has branch_code, not branch_id
       const o = document.createElement("option");
-      o.value = b.id;
+      o.value = b.branch_code;
       o.textContent = b.branch_name || b.name || ("Branch " + b.id);
       sel.appendChild(o);
     });
@@ -461,7 +462,7 @@ async function executeShajraSearch() {
   statusEl.textContent = "Searching canonical database...";
   try {
     let filter = "select=*&order=id.asc&limit=40";
-    if (bId) filter += "&branch_id=eq." + encodeURIComponent(bId);
+    if (bId) filter += "&branch_code=eq." + encodeURIComponent(bId);
 
     if (qRaw.length >= 3) {
       // One request per column instead of or=(...): a comma or bracket typed in a name
@@ -492,8 +493,8 @@ async function executeShajraSearch() {
 function renderPersonCards(list) {
   document.getElementById("searchResults").innerHTML = list.map(p => {
     const isD = (p.gender || "").toLowerCase() === "female";
-    const avatarHtml = p.photo_url
-      ? `<img src="${escapeHtml(p.photo_url)}" class="person-photo" onerror="this.outerHTML='<div class=person-photo>سل</div>'" />`
+    const avatarHtml = (p.image_url || p.photo_url)
+      ? `<img src="${escapeHtml(p.image_url || p.photo_url)}" class="person-photo" onerror="this.outerHTML='<div class=person-photo>سل</div>'" />`
       : '<div class="person-photo">سل</div>';
     return `<div class="person-card"><div class="person-header">
       ${avatarHtml}<div>
