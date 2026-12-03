@@ -128,10 +128,26 @@
     .footer-links button { background:none; border:none; color:#D5DCD1; cursor:pointer; margin-right:1.2rem; font-size:0.82rem; transition:0.2s; }
     .footer-links button:hover { color:var(--gold-accent); }
     @media print { body * { visibility:hidden; } #certificatePrintArea, #certificatePrintArea * { visibility:visible; } #certificatePrintArea { position:absolute; left:0; top:0; width:100%; } }
-    .qibla-dial { position:relative; box-sizing:border-box; width:min(100%, 13rem); aspect-ratio:1; margin:1rem auto .5rem; border:2px solid var(--gold-accent); border-radius:50%; color:var(--olive-dark); }
-    .qibla-dial span { position:absolute; inset:.4rem 0 auto; font-size:.8rem; }
-    .qibla-needle { position:absolute; inset:0; }
-    .qibla-needle::before { content:""; position:absolute; top:17%; left:50%; width:22%; height:34%; background:var(--olive-primary); clip-path:polygon(50% 0, 100% 49%, 67% 49%, 67% 100%, 33% 100%, 33% 49%, 0 49%); transform:translateX(-50%); }
+    .qibla-result { direction:ltr; text-align:center; padding:1.65rem 0 .9rem; color:#343a32; }
+    .qibla-dial { position:relative; width:min(85%, 21rem); aspect-ratio:1; margin:0 auto; border-radius:50%; background:#fff; box-shadow:0 3px 8px #343a3230, inset 0 0 0 1px #eae9e2; }
+    .qibla-rose, .qibla-needle { position:absolute; inset:0; border-radius:50%; }
+    .qibla-rose { transform:rotate(var(--north, 0deg)); }
+    .qibla-rose::before { content:""; position:absolute; inset:5%; border-radius:50%; background:repeating-conic-gradient(#a6a182 0deg .36deg, #e5e1ce .36deg 1deg); }
+    .qibla-rose::after { content:""; position:absolute; inset:9%; border-radius:50%; background:radial-gradient(circle, #fff 62%, #dad7b8 62.4%, #fff 63%); border:1px solid #c1bda2; }
+    .qibla-mark { position:absolute; z-index:1; inset:0; transform:rotate(var(--angle)); font-size:clamp(.60rem, 2.6vw, .86rem); font-weight:700; }
+    .qibla-mark span, .qibla-mark small { position:absolute; left:50%; transform:translateX(-50%); }
+    .qibla-mark span { top:0; line-height:1.3; }
+    .qibla-mark small { top:13%; font-size:inherit; font-weight:500; }
+    .qibla-mark::after { content:""; position:absolute; top:9%; left:50%; width:1px; height:4%; background:#aaa78c; }
+    .qibla-needle::before { content:""; position:absolute; left:50%; top:7%; height:43%; width:5%; transform:translateX(-50%); background:#477952; clip-path:polygon(50% 0, 100% 100%, 0 100%); }
+    .qibla-needle::after { content:""; position:absolute; left:50%; top:50%; width:9%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle, #fff 16%, #477952 20%); }
+    .qibla-kaaba { position:absolute; z-index:2; top:5%; left:50%; width:27%; aspect-ratio:1; border-radius:50%; background:#fff; box-shadow:0 2px 4px #343a3240; transform:translate(-50%,-50%) rotate(var(--counter, 0deg)); }
+    .qibla-kaaba::before, .qibla-kaaba::after { content:""; position:absolute; top:24%; bottom:21%; width:35%; }
+    .qibla-kaaba::before { left:15%; transform:skewY(-20deg); background:linear-gradient(#111 20%,#bca46f 21% 29%,#111 30% 52%,#f5f4eb 53% 64%,#111 65%); }
+    .qibla-kaaba::after { right:15%; transform:skewY(20deg); background:linear-gradient(#171817 20%,#94794c 21% 29%,#171817 30% 52%,#deddd6 53% 64%,#171817 65%); }
+    .qibla-reading { margin:1.45rem 0 .35rem; font-size:1rem; }
+    .qibla-reading strong { color:#956024; font-variant-numeric:tabular-nums; }
+    .qibla-status { min-height:1.35em; margin:0 auto .8rem; max-width:29rem; font-size:.9rem; color:#50574a; }
   </style>
 </head>
 <body>
@@ -656,13 +672,23 @@ function openSiatModule(mod) {
     ziaraah: { t: "Ziyarat Directory", b: '<div dir="rtl" style="font-family:var(--font-arabic); font-size:1.25rem; background:#fffdf7; padding:1rem; border-radius:8px;">السَّلَامُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ (Ziyarat Ashura)</div>' },
     salah: { t: "Digital Tasbeeh-e-Zahra (s.a.)", b: '<div style="text-align:center;"><div id="tasbeehPhase" style="font-weight:700; color:var(--olive-dark);">34 × Allahu Akbar</div><div class="tasbeeh-circle" onclick="incrementTasbeeh()"><div class="tasbeeh-count" id="tasbeehCounter">0</div><small style="color:#D5DCD1;">TAP</small></div><button class="btn-emerald" onclick="resetTasbeeh()">Reset Counter</button></div>' },
     qibla: { t: "GPS Qibla Finder", b: `
-      <button class="btn-gold" type="button" style="width:100%;" onclick="findQiblaDirection()">Start Qibla Compass</button>
-      <div id="qiblaResult" style="margin-top:1rem;padding:1rem;background:var(--bg-cream-card);text-align:center;border-radius:8px;">
-        <strong id="qiblaBearing" role="status">Allow location access to calculate the Qibla bearing.</strong>
-        <div id="qiblaDial" class="qibla-dial" aria-hidden="true" hidden>
-          <span>Top of phone</span><div id="qiblaNeedle" class="qibla-needle"></div>
+      <div id="qiblaResult" class="qibla-result">
+        <div id="qiblaDial" class="qibla-dial" aria-hidden="true">
+          <div class="qibla-rose">
+            <div class="qibla-mark" style="--angle:0deg"><span>N</span><small>0°</small></div>
+            <div class="qibla-mark" style="--angle:45deg"><span>NE</span></div>
+            <div class="qibla-mark" style="--angle:90deg"><span>E</span><small>90°</small></div>
+            <div class="qibla-mark" style="--angle:135deg"><span>SE</span></div>
+            <div class="qibla-mark" style="--angle:180deg"><span>S</span><small>180°</small></div>
+            <div class="qibla-mark" style="--angle:225deg"><span>SW</span></div>
+            <div class="qibla-mark" style="--angle:270deg"><span>W</span><small>270°</small></div>
+            <div class="qibla-mark" style="--angle:315deg"><span>NW</span></div>
+          </div>
+          <div id="qiblaNeedle" class="qibla-needle" hidden><div class="qibla-kaaba"></div></div>
         </div>
-        <p id="qiblaSensorStatus" role="status" style="margin:.5rem 0 0;"></p>
+        <p class="qibla-reading" role="status">The Degree of Qibla: <strong id="qiblaBearing">—</strong></p>
+        <p id="qiblaSensorStatus" class="qibla-status" role="status">Allow location to find your Qibla direction.</p>
+        <button class="btn-gold" type="button" onclick="findQiblaDirection()">Start Qibla Compass</button>
       </div>` },
   };
   const item = modules[mod] || modules.quran;
@@ -687,23 +713,26 @@ function findQiblaDirection() {
   const needle = document.getElementById("qiblaNeedle");
   let active = true, bearing, heading, rotation = 0, sensorTimer;
 
-  dial.hidden = true;
-  sensorStatus.textContent = "";
+  needle.hidden = true;
+  dial.style.removeProperty("--north");
+  bearingStatus.textContent = "—";
   if (!navigator.geolocation) {
-    bearingStatus.textContent = "Location is unavailable in this browser.";
+    sensorStatus.textContent = "Location is unavailable in this browser.";
     return;
   }
-  bearingStatus.textContent = "Getting your location…";
-  sensorStatus.textContent = "Waiting for compass data…";
+  sensorStatus.textContent = "Getting your location…";
 
   const normalize = angle => ((angle % 360) + 360) % 360;
   function renderCompass() {
-    if (!Number.isFinite(bearing) || !Number.isFinite(heading)) return;
+    if (!Number.isFinite(bearing)) return;
     const screenAngle = screen.orientation?.angle ?? window.orientation ?? 0;
-    const relative = bearing - heading - screenAngle;
+    const north = Number.isFinite(heading) ? -heading - screenAngle : 0;
+    dial.style.setProperty("--north", north + "deg");
+    const relative = bearing + north;
     rotation += normalize(relative - rotation + 180) - 180;
     needle.style.transform = "rotate(" + rotation + "deg)";
-    dial.hidden = false;
+    needle.style.setProperty("--counter", -rotation + "deg");
+    needle.hidden = false;
   }
 
   function readOrientation(event) {
@@ -726,13 +755,15 @@ function findQiblaDirection() {
     window.addEventListener("deviceorientationabsolute", readOrientation);
     window.addEventListener("deviceorientation", readOrientation);
     sensorTimer = setTimeout(() => {
-      sensorStatus.textContent = "Compass data unavailable. Use the bearing above with a compass set to true north.";
+      sensorStatus.textContent = "Compass data unavailable. The dial uses true north at the top.";
     }, 5000);
   }
 
   stopQiblaCompass = () => {
     active = false;
-    dial.hidden = true;
+    needle.hidden = true;
+    dial.style.removeProperty("--north");
+    bearingStatus.textContent = "—";
     sensorStatus.textContent = "";
     clearTimeout(sensorTimer);
     window.removeEventListener("deviceorientationabsolute", readOrientation);
@@ -741,7 +772,7 @@ function findQiblaDirection() {
 
   const orientation = window.DeviceOrientationEvent;
   const permissionDenied = () => {
-    if (active) sensorStatus.textContent = "Compass access is blocked. You can still use the bearing above.";
+    if (active) sensorStatus.textContent = "Compass access is blocked. The dial uses true north at the top.";
   };
   if (typeof orientation?.requestPermission === "function") {
     // Safari requires this call directly from the button gesture.
@@ -762,12 +793,15 @@ function findQiblaDirection() {
     const y = Math.sin(lonDelta) * Math.cos(kaabaLat);
     const x = Math.cos(lat) * Math.sin(kaabaLat) - Math.sin(lat) * Math.cos(kaabaLat) * Math.cos(lonDelta);
     bearing = normalize(Math.atan2(y, x) / rad);
-    bearingStatus.textContent = "Qibla bearing · " + bearing.toFixed(1) + "° from true north";
+    bearingStatus.textContent = bearing.toFixed(1) + "°";
+    if (sensorStatus.textContent === "Getting your location…") {
+      sensorStatus.textContent = "North is at the top until compass data is available.";
+    }
     renderCompass();
   }, error => {
     if (!active) return;
     stopQiblaCompass();
-    bearingStatus.textContent = error.code === 1
+    sensorStatus.textContent = error.code === 1
       ? "Location access is blocked. Enable location for this site and try again."
       : "Could not get your location. Check your location settings and try again.";
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
