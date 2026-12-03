@@ -51,6 +51,48 @@ const { data: featuredPeople } = await supabase
     </div>
   </section>
 
+  <section class="relative py-16 md:py-28 lg:py-36 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-4xl mx-auto space-y-4">
+        <p class="font-arabic text-2xl md:text-3xl leading-relaxed text-gold whitespace-nowrap">
+          بسم الله الرحمن الرحيم
+        </p>
+        <p class="font-arabic text-3xl md:text-4xl leading-relaxed text-olive-dark whitespace-nowrap">
+          الحمد لله رب العالمين والصلاة والسلام على سيدنا
+        </p>
+        <p class="font-arabic text-4xl md:text-5xl leading-relaxed text-olive-primary whitespace-nowrap animate-pulse glow-text" dir="rtl">
+          انما يريد الله ليذهب عنكم الرجس اهل البيت ويطهركم تطهيرا
+        </p>
+        <p class="text-sm text-olive-mid">(سورة الأحزاب: 33)</p>
+        <p class="text-sm text-olive-mid max-w-2xl mx-auto leading-relaxed italic">
+          "Verily, Allah intends only to remove all impurity from you, O People of the House (Ahl al-Bayt), and to purify you with a thorough purification."
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-sm">
+          <span class="text-olive-mid font-medium">Quick Explore:</span>
+          <a href="#tasbeeh" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📿</span> Tasbeeh Counter</a>
+          <a href="#certificate" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📜</span> Lineage Certificate</a>
+          <a href="#guides" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📖</span> What is Shajra Nasab?</a>
+          <a href="#guides" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">📋</span> Shajra Shareef Guide</a>
+          <a href="#guides" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">🏛️</span> Free Archive Guide</a>
+          <a href="#guides" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-olive-dark bg-cream border border-olive-soft rounded-full hover:border-gold-300 hover:bg-gold-50 transition-colors"><span class="text-lg">🌐</span> Best Genealogy Sites</a>
+        </div>
+      </div>
+    </div>
+
+    <style is:global>
+      .glow-text {
+        text-shadow: 0 0 10px rgba(200, 157, 84, 0.6), 0 0 20px rgba(200, 157, 84, 0.4), 0 0 30px rgba(200, 157, 84, 0.2);
+        animation: glow-pulse 3s ease-in-out infinite;
+      }
+      @keyframes glow-pulse {
+        0%, 100% { text-shadow: 0 0 10px rgba(200, 157, 84, 0.6), 0 0 20px rgba(200, 157, 84, 0.4), 0 0 30px rgba(200, 157, 84, 0.2); }
+        50% { text-shadow: 0 0 20px rgba(200, 157, 84, 0.8), 0 0 30px rgba(200, 157, 84, 0.6), 0 0 40px rgba(200, 157, 84, 0.4); }
+      }
+      @media (max-width: 640px) {
+        .whitespace-nowrap { white-space: normal; word-break: break-word; }
+      }
+    </style>
+  </section>
 
   <section class="py-16 bg-cream/50 border-y border-olive-soft">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
