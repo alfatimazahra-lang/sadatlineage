@@ -87,16 +87,16 @@ export default function DuasList() {
 
   if (loading) {
     return (
-      <div class="space-y-4">
-        <div class="flex gap-3 mb-4">
-          <select disabled class="input w-40"><option>Loading...</option></select>
+      <div className="space-y-4">
+        <div className="flex gap-3 mb-4">
+          <select disabled className="input w-40"><option>Loading...</option></select>
         </div>
-        <div class="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-4">
           {[1, 2, 3].map(i => (
-            <div key={i} class="card p-6">
-              <div class="h-5 bg-olive-light rounded w-3/4 mb-3"></div>
-              <div class="h-8 bg-olive-light rounded w-full mb-2"></div>
-              <div class="h-6 bg-olive-light rounded w-1/2"></div>
+            <div key={i} className="card p-6">
+              <div className="h-5 bg-olive-light rounded w-3/4 mb-3"></div>
+              <div className="h-8 bg-olive-light rounded w-full mb-2"></div>
+              <div className="h-6 bg-olive-light rounded w-1/2"></div>
             </div>
           ))}
         </div>
@@ -106,9 +106,9 @@ export default function DuasList() {
 
   if (error) {
     return (
-      <div class="card p-6 text-center text-red-600">
+      <div className="card p-6 text-center text-red-600">
         <p>{error}</p>
-        <button onClick={() => window.location.reload()} class="mt-4 px-4 py-2 bg-olive-primary text-white rounded">
+        <button onClick={() => window.location.reload()} className="mt-4 px-4 py-2 bg-olive-primary text-white rounded">
           Retry
         </button>
       </div>
@@ -116,14 +116,14 @@ export default function DuasList() {
   }
 
   return (
-    <div class="space-y-6">
+    <div className="space-y-6">
       {/* Category Filter */}
-      <div class="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3">
         {duaCategories.map(c => (
           <button
             key={c}
             onClick={() => setSelectedCategory(c)}
-            class={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
               selectedCategory === c
                 ? 'bg-olive-primary text-white'
                 : 'bg-olive-light text-olive-dark hover:bg-olive-mid'
@@ -135,11 +135,11 @@ export default function DuasList() {
       </div>
 
       {/* Language Selector */}
-      <div class="flex gap-3 mb-4">
+      <div className="flex gap-3 mb-4">
         <select
           value={lang}
           onChange={e => setLang(e.target.value as 'en' | 'ur')}
-          class="input w-40"
+          className="input w-40"
         >
           <option value="en">English</option>
           <option value="ur">Urdu</option>
@@ -147,65 +147,65 @@ export default function DuasList() {
       </div>
 
       {/* Duas List */}
-      <div class="space-y-4">
+      <div className="space-y-4">
         {filteredDuas.length === 0 ? (
-          <div class="card p-6 text-center text-olive-mid">
+          <div className="card p-6 text-center text-olive-mid">
             <p>No duas found for this category.</p>
           </div>
         ) : (
           filteredDuas.map(d => (
-            <article key={d.id} class="card p-6">
-              <div class="flex items-start justify-between gap-4 mb-3">
+            <article key={d.id} className="card p-6">
+              <div className="flex items-start justify-between gap-4 mb-3">
                 <div>
-                  <h3 class="font-serif text-lg font-semibold text-olive-dark">
+                  <h3 className="font-serif text-lg font-semibold text-olive-dark">
                     {d.title_en}
                   </h3>
-                  <p class="font-arabic text-gold">{d.title_ar}</p>
+                  <p className="font-arabic text-gold">{d.title_ar}</p>
                   {d.title_ur && (
-                    <p class="font-arabic text-gold text-sm" dir="rtl">
+                    <p className="font-arabic text-gold text-sm" dir="rtl">
                       {d.title_ur}
                     </p>
                   )}
                 </div>
-                <span class="px-3 py-1 bg-olive-light text-olive-dark text-xs font-medium rounded-full">
+                <span className="px-3 py-1 bg-olive-light text-olive-dark text-xs font-medium rounded-full">
                   {d.category_slug}
                 </span>
               </div>
 
-              <div class="font-arabic text-lg leading-loose mb-3 text-olive-dark" dir="rtl">
+              <div className="font-arabic text-lg leading-loose mb-3 text-olive-dark" dir="rtl">
                 {d.arabic}
               </div>
 
-              <p class="text-olive-mid leading-relaxed">
+              <p className="text-olive-mid leading-relaxed">
                 {lang === 'en' ? d.translation_en : d.translation_ur}
               </p>
 
               {d.transliteration && (
-                <p class="text-sm text-olive-mid mt-2 font-mono" dir="ltr">
+                <p className="text-sm text-olive-mid mt-2 font-mono" dir="ltr">
                   {d.transliteration}
                 </p>
               )}
 
               {d.recitation_notes && (
-                <p class="text-sm text-gold mt-2 italic">
+                <p className="text-sm text-gold mt-2 italic">
                   📿 {d.recitation_notes}
                 </p>
               )}
 
               {d.reference && (
-                <p class="text-sm text-olive-mid mt-2 font-mono">
+                <p className="text-sm text-olive-mid mt-2 font-mono">
                   Ref: {d.reference}
                 </p>
               )}
 
               {d.occasion && (
-                <p class="text-sm text-olive-mid mt-1">
+                <p className="text-sm text-olive-mid mt-1">
                   📅 Occasion: {d.occasion}
                 </p>
               )}
 
               {d.related_personality && (
-                <p class="text-sm text-olive-mid mt-1">
+                <p className="text-sm text-olive-mid mt-1">
                   🕋 {d.related_personality}
                 </p>
               )}
